@@ -1,0 +1,29 @@
+{
+  "total_original_records": 1562958,
+  "sampled_records": 500000,
+  "final_features": 12,
+  "class_distribution": {
+    "normal": 445740,
+    "flooding": 16071,
+    "injection": 21924,
+    "impersonation": 16265
+  },
+  "feature_columns": [
+    "timestamp",
+    "time_delta",
+    "signal_strength",
+    "channel_freq",
+    "frame_length",
+    "frame_type",
+    "frame_subtype",
+    "mac_0_hash",
+    "mac_1_hash",
+    "mac_2_hash",
+    "data_rate",
+    "is_rogue"
+  ],
+  "rogue_ap_mapping": {
+    "normal": 0,
+    "attacks": 1
+  }
+}

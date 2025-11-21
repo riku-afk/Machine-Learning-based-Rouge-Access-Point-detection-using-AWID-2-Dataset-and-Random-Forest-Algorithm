@@ -1,0 +1,83 @@
+{
+  "timestamp": "20250928_004530",
+  "source_file": "captured_packets.csv",
+  "model_used": "C:\\Users\\PC\\Downloads\\rouge-ap-detection-capstone\\data\\models\\awid3_rf_balanced_model.pkl",
+  "total_analyzed": 14,
+  "detections": [
+    {
+      "packet_index": 0,
+      "classification": "NORMAL",
+      "rogue_probability": 0.41847228126712926
+    },
+    {
+      "packet_index": 1,
+      "classification": "NORMAL",
+      "rogue_probability": 0.4382959927460689
+    },
+    {
+      "packet_index": 2,
+      "classification": "NORMAL",
+      "rogue_probability": 0.2887154510256584
+    },
+    {
+      "packet_index": 3,
+      "classification": "NORMAL",
+      "rogue_probability": 0.4382959927460689
+    },
+    {
+      "packet_index": 4,
+      "classification": "NORMAL",
+      "rogue_probability": 0.2887154510256584
+    },
+    {
+      "packet_index": 5,
+      "classification": "NORMAL",
+      "rogue_probability": 0.4382959927460689
+    },
+    {
+      "packet_index": 6,
+      "classification": "NORMAL",
+      "rogue_probability": 0.2887154510256584
+    },
+    {
+      "packet_index": 7,
+      "classification": "NORMAL",
+      "rogue_probability": 0.4382959927460689
+    },
+    {
+      "packet_index": 8,
+      "classification": "NORMAL",
+      "rogue_probability": 0.29871545102565844
+    },
+    {
+      "packet_index": 9,
+      "classification": "NORMAL",
+      "rogue_probability": 0.4382959927460689
+    },
+    {
+      "packet_index": 10,
+      "classification": "NORMAL",
+      "rogue_probability": 0.29871545102565844
+    },
+    {
+      "packet_index": 11,
+      "classification": "NORMAL",
+      "rogue_probability": 0.41847228126712926
+    },
+    {
+      "packet_index": 12,
+      "classification": "NORMAL",
+      "rogue_probability": 0.2887154510256584
+    },
+    {
+      "packet_index": 13,
+      "classification": "NORMAL",
+      "rogue_probability": 0.41847228126712926
+    }
+  ],
+  "summary": {
+    "rogue_aps": 0,
+    "normal_aps": 14,
+    "high_risk": 0
+  }
+}

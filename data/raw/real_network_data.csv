@@ -1,0 +1,21 @@
+ssid,rssi,rtt,frequency,channel,encryption,vendor,label
+POCO X7 Pro,-44,12.0,2.4,6,WPA2,Xiaomi,0
+TP-Link_FC1A,-44,2.0,2.4,6,WPA2,TP-Link,0
+Restricted,-44,4.0,2.4,6,WPA2,Cisco,0
+Jpm iPhone16 Pro,-44,3.0,2.4,6,WPA2,Apple,0
+BOC_AP,-44,4.0,2.4,6,WPA2,Cisco,0
+vivo Y21T,-44,4.0,2.4,6,WPA2,Vivo,0
+PLDTHOMEFIBR_9F21,-70,15.0,5.0,36,WPA2,Huawei,0
+GlobeAtHome_E21B,-65,8.0,2.4,11,WPA3,ZTE,0
+CONVERGE_WIFI_5123,-78,20.0,5.0,149,WPA2,Huawei,0
+SmartBro_4G_9C2D,-80,25.0,2.4,1,WPA2,ZTE,0
+DITO5G_POCKET_1234,-72,18.0,5.0,44,WPA3,Huawei,0
+MyFi_Jenny,-67,9.0,2.4,9,WPA2,Huawei,0
+RedmiNote12,-55,6.0,2.4,3,WPA2,Xiaomi,0
+GalaxyA54_5G,-60,5.0,5.0,40,WPA2,Samsung,0
+realme_11x,-49,3.0,2.4,7,WPA2,Realme,0
+OPPOF19,-68,12.0,2.4,10,WPA2,OPPO,0
+CafeJuan_FreeWiFi,-85,40.0,2.4,1,Open,Unknown,1
+Jollibee_Free_WiFi,-78,35.0,2.4,6,Open,Unknown,1
+SM_Mall_Guest,-82,28.0,5.0,157,WPA2,Cisco,1
+Barangay_Hall_WiFi,-74,22.0,2.4,8,WPA2,Huawei,1

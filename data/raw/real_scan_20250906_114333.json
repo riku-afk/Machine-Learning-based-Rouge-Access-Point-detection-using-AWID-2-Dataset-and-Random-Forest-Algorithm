@@ -1,0 +1,42 @@
+{
+  "timestamp": "2025-09-06T11:43:33.563081",
+  "scan_method": "windows_real_data_scan",
+  "data_quality": {
+    "total_networks": 1,
+    "with_bssid": 0,
+    "with_vendor_info": 1,
+    "with_real_frequency": 1,
+    "with_real_encryption": 0,
+    "avg_signal_strength": -70.6,
+    "avg_rtt": 2.0
+  },
+  "networks": [
+    {
+      "ssid": "1e:e6:39:fc:b1:f0",
+      "channel": 44,
+      "frequency": 5.0,
+      "radio_type": "802.11ax",
+      "encryption": "WPA2",
+      "signal_percentage": 42,
+      "rssi": -70.6,
+      "rtt": 2.0,
+      "timestamp": "2025-09-06T11:43:33.426098",
+      "collection_method": "windows_interface_connected",
+      "is_connected": true,
+      "network_type": "connected",
+      "manual_label": 0,
+      "confidence": 0.8,
+      "rogue_indicators": 0,
+      "classification_reasons": [],
+      "ml_prediction": null,
+      "ml_confidence": 0.0,
+      "ml_risk_level": "low",
+      "ml_explanation": "Network appears legitimate with 91.7% confidence. Normal signal characteristics detected.",
+      "dt_prediction": 0,
+      "rf_prediction": 0,
+      "dt_confidence": 0.9166666666666666,
+      "rf_confidence": 0.8949905519460668,
+      "error": "'vendor'"
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "summary": {
+    "total_features_selected": 7,
+    "total_original_features": 7,
+    "attack_types_trained": [
+      "flooding",
+      "injection",
+      "impersonation",
+      "normal"
+    ]
+  },
+  "top_features": [
+    {
+      "rank": 1,
+      "name": "radiotap.mactime",
+      "importance": 0.25442366892784163,
+      "explanation": "Unknown feature - may be derived or encoded",
+      "category": "timing_features",
+      "relevance_to_detection": "Timing patterns can reveal automated attack tools vs. legitimate user behavior"
+    },
+    {
+      "rank": 2,
+      "name": "wlan.duration",
+      "importance": 0.17554914700784657,
+      "explanation": "Duration field for medium reservation",
+      "category": "frame_control",
+      "relevance_to_detection": "Frame control patterns can identify malicious frame injection or manipulation"
+    },
+    {
+      "rank": 3,
+      "name": "frame.time_delta_displayed",
+      "importance": 0.17398056341097737,
+      "explanation": "Unknown feature - may be derived or encoded",
+      "category": "timing_features",
+      "relevance_to_detection": "Timing patterns can reveal automated attack tools vs. legitimate user behavior"
+    },
+    {
+      "rank": 4,
+      "name": "wlan.wep.icv",
+      "importance": 0.13814123985874735,
+      "explanation": "Unknown feature - may be derived or encoded",
+      "category": "security",
+      "relevance_to_detection": "Security field manipulation is common in various wireless attacks"
+    },
+    {
+      "rank": 5,
+      "name": "radiotap.dbm_antsignal",
+      "importance": 0.1151595758009415,
+      "explanation": "Antenna signal strength (dBm)",
+      "category": "signal_strength",
+      "relevance_to_detection": "Signal characteristics may indicate proximity and transmission power of potential rogue APs"
+    },
+    {
+      "rank": 6,
+      "name": "data.len",
+      "importance": 0.07808601862963263,
+      "explanation": "Length of data payload",
+      "category": "addressing",
+      "relevance_to_detection": "MAC address patterns help detect spoofing and impersonation attacks"
+    },
+    {
+      "rank": 7,
+      "name": "wlan.wep.iv",
+      "importance": 0.06465978636401301,
+      "explanation": "WEP initialization vector",
+      "category": "security",
+      "relevance_to_detection": "Security field manipulation is common in various wireless attacks"
+    }
+  ],
+  "feature_categories": {
+    "timing_features": [
+      {
+        "rank": 1,
+        "name": "radiotap.mactime",
+        "importance": 0.25442366892784163,
+        "explanation": "Unknown feature - may be derived or encoded",
+        "category": "timing_features",
+        "relevance_to_detection": "Timing patterns can reveal automated attack tools vs. legitimate user behavior"
+      },
+      {
+        "rank": 3,
+        "name": "frame.time_delta_displayed",
+        "importance": 0.17398056341097737,
+        "explanation": "Unknown feature - may be derived or encoded",
+        "category": "timing_features",
+        "relevance_to_detection": "Timing patterns can reveal automated attack tools vs. legitimate user behavior"
+      }
+    ],
+    "signal_strength": [
+      {
+        "rank": 5,
+        "name": "radiotap.dbm_antsignal",
+        "importance": 0.1151595758009415,
+        "explanation": "Antenna signal strength (dBm)",
+        "category": "signal_strength",
+        "relevance_to_detection": "Signal characteristics may indicate proximity and transmission power of potential rogue APs"
+      }
+    ],
+    "frame_control": [
+      {
+        "rank": 2,
+        "name": "wlan.duration",
+        "importance": 0.17554914700784657,
+        "explanation": "Duration field for medium reservation",
+        "category": "frame_control",
+        "relevance_to_detection": "Frame control patterns can identify malicious frame injection or manipulation"
+      }
+    ],
+    "addressing": [
+      {
+        "rank": 6,
+        "name": "data.len",
+        "importance": 0.07808601862963263,
+        "explanation": "Length of data payload",
+        "category": "addressing",
+        "relevance_to_detection": "MAC address patterns help detect spoofing and impersonation attacks"
+      }
+    ],
+    "management": [],
+    "security": [
+      {
+        "rank": 4,
+        "name": "wlan.wep.icv",
+        "importance": 0.13814123985874735,
+        "explanation": "Unknown feature - may be derived or encoded",
+        "category": "security",
+        "relevance_to_detection": "Security field manipulation is common in various wireless attacks"
+      },
+      {
+        "rank": 7,
+        "name": "wlan.wep.iv",
+        "importance": 0.06465978636401301,
+        "explanation": "WEP initialization vector",
+        "category": "security",
+        "relevance_to_detection": "Security field manipulation is common in various wireless attacks"
+      }
+    ],
+    "data_characteristics": [],
+    "unknown": []
+  }
+}

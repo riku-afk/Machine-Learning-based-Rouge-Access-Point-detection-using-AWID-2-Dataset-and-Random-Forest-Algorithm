@@ -1,0 +1,44 @@
+================================================================================
+                    ROGUE ACCESS POINT DETECTION SYSTEM
+                         Model Evaluation Report
+                         Generated: 2025-09-29 10:54:56
+================================================================================
+
+OVERALL PERFORMANCE METRICS
+----------------------------------------
+Overall Accuracy:     99.90%
+Macro F1-Score:       0.991
+Weighted F1-Score:    0.999
+
+DETAILED CLASSIFICATION REPORT
+----------------------------------------
+               precision    recall  f1-score   support
+
+     flooding       0.93      1.00      0.97      8097
+impersonation       1.00      1.00      1.00     20079
+    injection       1.00      1.00      1.00     16682
+       normal       1.00      1.00      1.00    530785
+
+     accuracy                           1.00    575643
+    macro avg       0.98      1.00      0.99    575643
+ weighted avg       1.00      1.00      1.00    575643
+
+
+CONFUSION MATRIX
+----------------------------------------
+True: flooding, Predicted: flooding: 8096
+True: flooding, Predicted: impersonation: 0
+True: flooding, Predicted: injection: 0
+True: flooding, Predicted: normal: 1
+True: impersonation, Predicted: flooding: 3
+True: impersonation, Predicted: impersonation: 20074
+True: impersonation, Predicted: injection: 0
+True: impersonation, Predicted: normal: 2
+True: injection, Predicted: flooding: 0
+True: injection, Predicted: impersonation: 0
+True: injection, Predicted: injection: 16680
+True: injection, Predicted: normal: 2
+True: normal, Predicted: flooding: 579
+True: normal, Predicted: impersonation: 11
+True: normal, Predicted: injection: 1
+True: normal, Predicted: normal: 530194

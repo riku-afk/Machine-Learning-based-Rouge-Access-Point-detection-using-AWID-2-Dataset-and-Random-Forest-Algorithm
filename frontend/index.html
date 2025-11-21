@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Security Analytics | Rogue AP Detection</title>
+
+    <!-- External Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.0/socket.io.js"></script>
+
+    <!-- Local Stylesheets -->
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/dashboard.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+</head>
+<style>
+    /* Base Layout Structure */
+    body {
+        display: flex;
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+    }
+
+    /* Navigation Sidebar */
+    .nav-sidebar {
+        width: 250px;
+        border-right: 1px solid #807e7e;
+        background-color: #1a1d2e;
+        min-height: 100vh;
+        position: fixed;
+        z-index: 1000;
+        transition: transform 0.3s ease;
+    }
+
+    .nav-header {
+        padding: 20px;
+        border-bottom: 1px solid rgba(0, 255, 136, 0.3);
+        text-align: center;
+    }
+
+    .nav-title {
+        color: #ffffff;
+        font-family: 'Consolas', monospace;
+        font-size: 1.2rem;
+        font-weight: bold;
+    }
+
+    .user-info {
+        margin-top: 10px;
+        padding: 10px;
+        background-color: #161927;
+        border-radius: 4px;
+        font-size: 0.85rem;
+        color: #ffffff;
+    }
+
+    .role-badge {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: bold;
+        margin: 5px 0;
+    }
+
+    .role-badge.admin {
+        background: rgba(231, 76, 60, 0.3);
+        color: #e74c3c;
+        border: 1px solid #e74c3c;
+    }
+
+    .role-badge.user {
+        background: rgba(52, 152, 219, 0.3);
+        color: #3498db;
+        border: 1px solid #3498db;
+    }
+
+    .nav-menu {
+        padding: 20px 0;
+    }
+
+    .nav-item {
+        display: block;
+        padding: 15px 20px;
+        color: #ffffff;
+        text-decoration: none;
+        font-family: 'Consolas', monospace;
+        border-left: 3px solid transparent;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .nav-item:hover {
+        background: rgba(0, 255, 136, 0.1);
+        color: #ecf0f1;
+        border-left-color: #ffffff;
+    }
+
+    .nav-item.active {
+        background: rgba(0, 255, 136, 0.15);
+        color: #ffffff;
+    }
+
+    /* Main Content Area */
+    .main-content {
+        margin-left: 250px;
+        flex: 1;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    }
+
+    .page {
+        display: none;
+    }
+
+    .page.active {
+        display: block;
+    }
+
+    .container {
+        max-width: 1600px;
+        margin: 0 auto;
+        padding: 20px;
+        background-color: #1a1d2e;
+    }
+
+    /* ========================================
+   DASHBOARD LAYOUT
+   ======================================== */
+
+    /* Stats Grid - Top Row */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    /* Main Dashboard Grid - Charts Section */
+    .main-grid {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 20px;
+        margin-top: 30px;
+    }
+
+    /* Detection Trends - Full Width */
+    .main-grid>.card:nth-child(1) {
+        grid-column: span 12;
+    }
+
+    /* Model Performance - Half Width */
+    .main-grid>.card:nth-child(2) {
+        grid-column: span 6;
+    }
+
+    /* Attack Type Distribution - Half Width */
+    .main-grid>.card:nth-child(3) {
+        grid-column: span 6;
+    }
+
+    /* User Activity Chart - Full Width (Admin Only) */
+    .main-grid>.card:nth-child(4) {
+        grid-column: span 12;
+    }
+
+    /* Chart Containers */
+    .chart-container {
+        position: relative;
+        height: 300px;
+        width: 100%;
+        margin: 0 auto;
+    }
+
+    .chart-description {
+        font-family: 'Consolas', monospace;
+        padding: 10px;
+        background: rgba(0, 0, 0, 0.2);
+        border-left: 1px solid #807e7e;
+        border-radius: 4px;
+        margin-bottom: 15px;
+        color: #bdc3c7;
+        font-size: 0.9rem;
+    }
+
+    /* Stats Summary Grids */
+    .attack-stats-summary,
+    .user-stats-summary {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 10px;
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid rgba(0, 255, 136, 0.2);
+        font-family: 'Consolas', monospace;
+    }
+
+    .stat-mini {
+        text-align: center;
+        padding: 10px;
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 8px;
+        transition: transform 0.2s ease;
+    }
+
+    .stat-mini:hover {
+        transform: translateY(-2px);
+        background: rgba(0, 0, 0, 0.4);
+    }
+
+    .stat-mini-value {
+        font-family: 'Consolas', monospace;
+        margin-bottom: 5px;
+        font-size: 1.3rem;
+        font-weight: bold;
+    }
+
+    .stat-mini-label {
+        font-family: 'Consolas', monospace;
+        color: #7f8c8d;
+        font-size: 0.85rem;
+    }
+
+    /* Color Variants for Stats */
+    .stat-mini-value.stat-normal {
+        color: #00ff88;
+    }
+
+    .stat-mini-value.stat-flooding {
+        color: #e74c3c;
+    }
+
+    .stat-mini-value.stat-injection {
+        color: #f39c12;
+    }
+
+    .stat-mini-value.stat-impersonation {
+        color: #9b59b6;
+    }
+
+    .stat-mini-value.stat-users {
+        color: #3498db;
+    }
+
+    .stat-mini-value.stat-uploads {
+        color: #00ff88;
+    }
+
+    .stat-mini-value.stat-average {
+        color: #e67e22;
+    }
+
+    /* ========================================
+   NOTIFICATIONS PAGE LAYOUT
+   ======================================== */
+
+    .alert-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        align-items: center;
+        margin-bottom: 20px;
+        padding: 15px;
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 8px;
+        border: 1px solid #807e7e;
+    }
+
+    .alert-filter-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .alert-filter-label {
+        color: #bdc3c7;
+        font-family: 'Consolas', monospace;
+        font-size: 0.9rem;
+        white-space: nowrap;
+    }
+
+    .alert-filter-select {
+        background: rgba(0, 0, 0, 0.5);
+        color: #ecf0f1;
+        border: 1px solid rgba(0, 255, 136, 0.3);
+        border-radius: 4px;
+        padding: 8px 12px;
+        font-family: 'Consolas', monospace;
+        min-width: 150px;
+    }
+
+    .card.full-width {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    /* ========================================
+   AUDIT LOGS PAGE
+   ======================================== */
+
+    .health-summary {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 30px;
+        margin-bottom: 20px;
+        padding: 15px;
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 8px;
+        border: 1px solid #807e7e;
+    }
+
+    .health-item {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .health-label {
+        color: #bdc3c7;
+        font-size: 0.9rem;
+        font-family: 'Consolas', monospace;
+    }
+
+    .health-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 15px;
+        margin-top: 15px;
+    }
+
+    .health-component {
+        background: rgba(0, 0, 0, 0.4);
+        border-radius: 6px;
+        padding: 15px;
+        border-left: 3px solid;
+    }
+
+    .health-component.healthy {
+        border-left-color: #807e7e;
+    }
+
+    .health-component.warning {
+        border-left-color: #f39c12;
+    }
+
+    .health-component.error {
+        border-left-color: #e74c3c;
+    }
+
+    .component-title {
+        color: #ecf0f1;
+        font-weight: bold;
+        margin-bottom: 8px;
+        font-family: 'Consolas', monospace;
+    }
+
+    .component-status {
+        font-size: 0.9rem;
+        color: #bdc3c7;
+        font-family: 'Consolas', monospace;
+    }
+
+    .performance-grid {
+        display: grid;
+        gap: 15px;
+    }
+
+    .performance-card {
+        background: rgba(0, 0, 0, 0.4);
+        border-radius: 6px;
+        padding: 15px;
+        text-align: center;
+        border: 1px solid #807e7e;
+    }
+
+    .performance-value {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #ffffff;
+        margin-bottom: 5px;
+    }
+
+    .performance-label {
+        color: #bdc3c7;
+        font-size: 0.9rem;
+        font-family: 'Consolas', monospace;
+    }
+
+    .logs-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 20px;
+        align-items: center;
+    }
+
+    .log-filter {
+        background: rgba(0, 0, 0, 0.5);
+        color: #ecf0f1;
+        border: 1px solid #807e7e;
+        border-radius: 4px;
+        padding: 8px 12px;
+        font-family: 'Consolas', monospace;
+    }
+
+    .logs-container {
+        background: rgba(0, 0, 0, 0.5);
+        border: 1px solid #807e7e;
+        border-radius: 8px;
+        max-height: 500px;
+        overflow-y: auto;
+        font-family: 'Consolas', monospace;
+    }
+
+    .log-entry {
+        padding: 12px 15px;
+        border-bottom: 1px solid rgba(0, 255, 136, 0.1);
+        transition: background-color 0.2s ease;
+    }
+
+    .log-entry:hover {
+        background: rgba(0, 255, 136, 0.05);
+    }
+
+    .log-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 5px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .log-timestamp {
+        color: #7f8c8d;
+        font-size: 0.85rem;
+    }
+
+    .log-level {
+        padding: 2px 8px;
+        border-radius: 3px;
+        font-size: 0.8rem;
+        font-weight: bold;
+    }
+
+    .log-level.INFO {
+        background: rgba(52, 152, 219, 0.3);
+        color: #3498db;
+    }
+
+    .log-level.ERROR {
+        background: rgba(231, 76, 60, 0.3);
+        color: #e74c3c;
+    }
+
+    .log-level.WARNING {
+        background: rgba(243, 156, 18, 0.3);
+        color: #f39c12;
+    }
+
+    .log-message {
+        color: #ecf0f1;
+        font-size: 0.9rem;
+        line-height: 1.4;
+    }
+
+    .log-category {
+        display: inline-block;
+        background: rgba(0, 255, 136, 0.2);
+        color: #00ff88;
+        padding: 2px 6px;
+        border-radius: 3px;
+        font-size: 0.75rem;
+        margin-right: 8px;
+    }
+
+    .log-details {
+        color: #7f8c8d;
+        font-size: 0.85rem;
+        margin-top: 5px;
+    }
+
+    /* ========================================
+   USER MANAGEMENT
+   ======================================== */
+
+    .user-card {
+        background: rgba(0, 0, 0, 0.3);
+        border-left: 4px solid #00ff88;
+        padding: 15px;
+        margin: 10px 0;
+        border-radius: 0 8px 8px 0;
+        font-family: 'Consolas', monospace;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .user-card.inactive {
+        border-left-color: #7f8c8d;
+        opacity: 0.6;
+    }
+
+    .user-info-section {
+        flex: 1;
+        min-width: 250px;
+    }
+
+    .user-name {
+        font-size: 1.1rem;
+        font-weight: bold;
+        color: #ffffff;
+        margin-bottom: 5px;
+    }
+
+    .user-email {
+        color: #bdc3c7;
+        font-size: 0.9rem;
+        margin-bottom: 5px;
+    }
+
+    .user-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        font-size: 0.85rem;
+        color: #7f8c8d;
+    }
+
+    .user-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .user-action-btn {
+        padding: 8px 12px;
+        border: 1px solid;
+        border-radius: 4px;
+        cursor: pointer;
+        font-family: 'Consolas', monospace;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-delete {
+        background: rgba(231, 76, 60, 0.2);
+        color: #e74c3c;
+        border-color: #e74c3c;
+    }
+
+    .btn-delete:hover:not(:disabled) {
+        background: #e74c3c;
+        color: white;
+    }
+
+    .btn-delete:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    /* ========================================
+   ACTIVITY LOG
+   ======================================== */
+
+    .activity-item {
+        background: rgba(0, 0, 0, 0.3);
+        border-left: 3px solid #00ff88;
+        padding: 12px 15px;
+        margin: 8px 0;
+        border-radius: 0 6px 6px 0;
+        font-family: 'Consolas', monospace;
+    }
+
+    .activity-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .activity-type {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 3px;
+        font-size: 0.75rem;
+        font-weight: bold;
+        background: rgba(0, 255, 136, 0.2);
+        color: #00ff88;
+    }
+
+    .activity-timestamp {
+        color: #7f8c8d;
+        font-size: 0.85rem;
+    }
+
+    .activity-description {
+        color: #ecf0f1;
+        font-size: 0.9rem;
+        line-height: 1.4;
+    }
+
+    .activity-ip {
+        color: #7f8c8d;
+        font-size: 0.8rem;
+        margin-top: 5px;
+    }
+
+    .profile-item {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 10px;
+        border-radius: 6px;
+        border: 1px solid #807e7e;
+    }
+
+    .profile-label {
+        color: #7f8c8d;
+        font-size: 0.85rem;
+        margin-bottom: 5px;
+    }
+
+    .profile-value {
+        color: #ecf0f1;
+        font-weight: bold;
+        font-size: 1rem;
+    }
+
+    .login-info-card {
+        border: 1px solid #807e7e;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 20px;
+        font-family: 'Consolas', monospace;
+    }
+
+    .login-info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+    }
+
+    .login-info-item-label {
+        color: #7f8c8d;
+        font-size: 0.85rem;
+        margin-bottom: 5px;
+    }
+
+    .login-info-item-value {
+        font-size: 1.1rem;
+        font-weight: bold;
+    }
+
+    .login-info-item-timezone {
+        color: #95a5a6;
+        font-size: 0.75rem;
+        margin-top: 3px;
+    }
+
+    /* ========================================
+   UTILITY CLASSES
+   ======================================== */
+
+    .loading-message,
+    .alerts-loading {
+        text-align: center;
+        color: #7f8c8d;
+        padding: 20px;
+        font-style: italic;
+    }
+
+    .status-indicator {
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.9rem;
+        font-weight: bold;
+        font-family: 'Consolas', monospace;
+    }
+
+    .status-indicator.healthy {
+        background: rgba(0, 255, 136, 0.2);
+        color: #00ff88;
+    }
+
+    .status-indicator.warning {
+        background: rgba(243, 156, 18, 0.2);
+        color: #f39c12;
+    }
+
+    .status-indicator.error {
+        background: rgba(231, 76, 60, 0.2);
+        color: #e74c3c;
+    }
+
+    .mobile-nav-toggle {
+        display: none;
+    }
+
+    /* ========================================
+   RESPONSIVE BREAKPOINTS
+   ======================================== */
+
+    /* Large Tablets and Small Desktops (≤1200px) */
+    @media (max-width: 1200px) {
+
+        .main-grid>.card:nth-child(2),
+        .main-grid>.card:nth-child(3) {
+            grid-column: span 12;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    /* Tablets (≤768px) */
+    @media (max-width: 768px) {
+        .nav-sidebar {
+            transform: translateX(-250px);
+        }
+
+        .nav-sidebar.open {
+            transform: translateX(0);
+        }
+
+        .main-content {
+            margin-left: 0;
+        }
+
+        .mobile-nav-toggle {
+            display: block;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            background: #00ff88;
+            color: #2c3e50;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: 'Consolas', monospace;
+            cursor: pointer;
+        }
+
+        .container {
+            padding: 60px 15px 15px;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .main-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .main-grid>.card {
+            grid-column: span 1 !important;
+        }
+
+        .attack-stats-summary,
+        .user-stats-summary {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .chart-container {
+            height: 250px;
+        }
+
+        .health-summary {
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .logs-controls,
+        .alert-filters {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .health-grid,
+        .performance-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .user-card {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .user-actions {
+            flex-direction: column;
+        }
+
+        .activity-filters {
+            flex-direction: column;
+        }
+    }
+
+    /* Mobile Phones (≤480px) */
+    @media (max-width: 480px) {
+
+        .attack-stats-summary,
+        .user-stats-summary {
+            grid-template-columns: 1fr;
+        }
+
+        .stat-mini-value {
+            font-size: 1.1rem;
+        }
+
+        .chart-container {
+            height: 200px;
+        }
+
+        .user-meta {
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .log-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<body>
+    <!-- Navigation Sidebar -->
+    <nav class="nav-sidebar" id="nav-sidebar">
+        <div class="nav-header">
+            <div class="nav-title">RougeAP Detection</div>
+            <div class="user-info" id="user-info">
+                <div id="username-display">Loading...</div>
+                <div id="role-badge"></div>
+            </div>
+        </div>
+        <div class="nav-menu">
+            <a class="nav-item active" href="#dashboard" data-page="dashboard">Dashboard</a>
+            <a class="nav-item" href="#upload" data-page="upload">Dataset Upload</a>
+
+            <a class="nav-item" href="#notifications" data-page="notifications" id="notifications-nav-item">
+                <span class="nav-item-content">
+                    <span>Notifications</span>
+                    <span id="notification-indicator" class="nav-notification-badge">
+                        <span class="notification-dot"></span>
+                        <span id="notification-count"></span>
+                    </span>
+                </span>
+            </a>
+
+            <!-- Admin-only navigation items -->
+            <a class="nav-item admin-only" href="#user-management" data-page="user-management">User Management</a>
+            <a class="nav-item admin-only" href="#audit-logs" data-page="audit-logs">Audit Logs</a>
+
+            <!-- User-only navigation items -->
+            <a class="nav-item user-only" href="#my-activity" data-page="my-activity">My Activity</a>
+
+            <a class="nav-item" href="#" id="logout-btn">Logout</a>
+        </div>
+    </nav>
+
+    <!-- Mobile Navigation Toggle -->
+    <button class="mobile-nav-toggle" id="mobile-nav-toggle">☰</button>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+        <!-- Dashboard Page -->
+        <div class="page active" id="dashboard-page">
+            <div class="container">
+                <!-- Header -->
+                <div class="header">
+                    <div class="header-content">
+                        <p class="subtitle">Rogue Access Point Detection with Web Dashboard Visualization and Alerts
+                            Using Random Forest Algorithm</p>
+                        <div class="system-status">
+                            <div class="status-item">
+                                <span id="status-indicator" class="status-indicator status-offline"></span>
+                                <span>System Status</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-indicator status-online"></span>
+                                <span>ML Models Online</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-indicator status-online"></span>
+                                <span>Database Connected</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistics Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value stat-total" id="total-scanned">0</div>
+                        <div class="stat-label">Packets Analyzed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value stat-rogue" id="rogue-detected">0</div>
+                        <div class="stat-label">Packet Threats Detected</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value stat-safe" id="legitimate-aps">0</div>
+                        <div class="stat-label">Safe Network Packets</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value stat-rate" id="rogue-rate">0%</div>
+                        <div class="stat-label">Threat Rate</div>
+                    </div>
+                </div>
+
+                <!-- Charts Grid -->
+                <div class="main-grid">
+                    <!-- Detection Trends - Full Width -->
+                    <div class="card">
+                        <h3>Safe Vs. Threat Packet Distribution per Upload</h3>
+                        <div class="chart-container">
+                            <canvas id="trend-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Model Performance - Half Width -->
+                    <div class="card">
+                        <h3>Model Performance</h3>
+                        <div id="ml-performance-metrics" class="metrics-grid">
+                            <div class="metric-item">
+                                <div class="metric-value" id="rf-accuracy">--</div>
+                                <div class="metric-label">Random Forest</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-value" id="rf-precision">--</div>
+                                <div class="metric-label">RF Precision</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-value" id="rf-f1_score">--</div>
+                                <div class="metric-label">F1 Score</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-value" id="rf-recall">--</div>
+                                <div class="metric-label">Recall</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Attack Type Distribution - Half Width -->
+                    <div class="card">
+                        <h3>Attack Type Distribution</h3>
+                        <div class="chart-description">
+                            <p>Breakdown of detected packet types across all uploads</p>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="attack-type-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- User Activity Chart - Full Width (Admin Only) -->
+                    <div class="card admin-only">
+                        <h3>User Upload Activity</h3>
+                        <div class="chart-description">
+                            <p>Total packets uploaded per user (Top 10 most active)</p>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="user-activity-chart"></canvas>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Networks Page -->
+        <div class="page" id="networks-page">
+            <div class="container">
+                <h2>📡 Network Scanner</h2>
+
+                <div class="card">
+                    <h3>Live Network Scan</h3>
+                    <div class="scan-section">
+                        <div class="scan-description">
+                            <p>Scan your environment for WiFi networks and analyze them in real-time using machine
+                                learning models.</p>
+                            <div class="scan-features">
+                                <div class="feature-item">🔍 Real-time network detection</div>
+                                <div class="feature-item">🤖 AI-powered threat analysis</div>
+                                <div class="feature-item">📊 Instant results & alerts</div>
+                            </div>
+                        </div>
+
+                        <div class="scan-controls">
+                            <button id="scan-button" class="btn scan-btn">
+                                📡 Start Network Scan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upload Page -->
+        <div class="page" id="upload-page">
+            <div class="container">
+                <h2>Dataset Upload</h2>
+
+                <div class="card">
+                    <h3>Dataset Analysis</h3>
+                    <div class="upload-section" id="upload-area">
+                        <div class="upload-icon"></div>
+                        <div class="upload-text">Upload Network Dataset</div>
+                        <div class="upload-hint">Drag & drop files here or click to browse</div>
+                        <div class="upload-hint">Supported: CSV (Max: 100MB)</div>
+                    </div>
+
+                    <div class="file-input-wrapper">
+                        <input type="file" id="file-input" class="file-input" accept=".csv,.json,.xlsx,.xls">
+                        <label for="file-input" class="file-input-label">
+                            Select Dataset File
+                        </label>
+                    </div>
+
+                    <div id="upload-progress" style="display: none; margin-top: 15px;">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+                        </div>
+                        <div style="text-align: center; color: #00ff88; font-family: 'Consolas', monospace;">
+                            <span id="progress-text">Processing...</span>
+                        </div>
+                    </div>
+
+                    <div id="upload-results" class="upload-results"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notifications Page -->
+        <div class="page" id="notifications-page">
+            <div class="container">
+                <h2>Notifications & Alerts</h2>
+
+                <div class="alert-filters">
+                    <div class="alert-filter-group">
+                        <label class="alert-filter-label">Status:</label>
+                        <select id="alert-status-filter" class="alert-filter-select">
+                            <option value="all">All Alerts</option>
+                            <option value="unresolved">Unresolved Only</option>
+                            <option value="read">Read</option>
+                        </select>
+                    </div>
+
+                    <div class="alert-filter-group">
+                        <label class="alert-filter-label">Severity:</label>
+                        <select id="alert-severity-filter" class="alert-filter-select">
+                            <option value="all">All Severities</option>
+                            <option value="high">High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="card full-width">
+                    <h3>Security Alerts & Notifications</h3>
+                    <div id="alerts-container">
+                        <div class="alerts-loading">Loading alerts</div>
+                    </div>
+                </div>
+
+                <div id="alerts-pagination"></div>
+            </div>
+        </div>
+
+        <!-- Audit Logs Page -->
+        <div class="page" id="audit-logs-page">
+            <div class="container">
+                <h2>Audit Logs & System Health</h2>
+
+                <!-- System Health Overview -->
+                <div class="card">
+                    <h3>System Health Status</h3>
+                    <div id="system-health-container">
+                        <div id="health-summary" class="health-summary">
+                            <div class="health-item">
+                                <span class="health-label">Last Updated:</span>
+                                <span id="health-timestamp">--</span>
+                            </div>
+                        </div>
+
+                        <div id="health-details" class="health-grid"></div>
+                    </div>
+                </div>
+
+                <!-- System Performance Metrics -->
+                <div class="card" id="system-performance-card" style="margin-top: 18px; margin-bottom: 18px;">
+                    <h3>System Performance Metrics</h3>
+                    <div id="system-performance-metrics" class="performance-grid"></div>
+                </div>
+
+                <!-- ML Training Logs -->
+                <div class="card">
+                    <h3>Machine Learning Training Logs</h3>
+                    <div class="logs-controls">
+                        <button id="refresh-logs-btn" class="btn">Refresh Logs</button>
+                        <select id="log-filter" class="log-filter">
+                            <option value="all">All Logs</option>
+                            <option value="model_performance">Model Performance</option>
+                            <option value="training_session">Training Sessions</option>
+                            <option value="feature_analysis">Feature Analysis</option>
+                            <option value="error">Errors</option>
+                        </select>
+                    </div>
+
+                    <div id="training-logs-container" class="logs-container">
+                        <div class="loading-message">Loading training logs...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Management Page -->
+        <div class="page" id="user-management-page">
+            <div class="container">
+                <h2>User Management</h2>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-users">0</div>
+                        <div class="stat-label">Total Users</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="active-users">0</div>
+                        <div class="stat-label">Active Users</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="admin-users">0</div>
+                        <div class="stat-label">Administrators</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="regular-users">0</div>
+                        <div class="stat-label">Regular Users</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>All Users</h3>
+                    <div id="users-container">
+                        <div class="loading-message">Loading users...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Activity Page -->
+        <div class="page" id="my-activity-page">
+            <div class="container">
+                <h2>My Activity Log</h2>
+
+                <div class="card">
+                    <h3>Profile Summary</h3>
+                    <div id="profile-summary" class="health-grid">
+                        <div class="profile-item">
+                            <div class="profile-label">Username:</div>
+                            <div class="profile-value" id="profile-username">--</div>
+                        </div>
+                        <div class="profile-item">
+                            <div class="profile-label">Email:</div>
+                            <div class="profile-value" id="profile-email">--</div>
+                        </div>
+                        <div class="profile-item">
+                            <div class="profile-label">Total Uploads:</div>
+                            <div class="profile-value" id="profile-uploads">0</div>
+                        </div>
+                        <div class="profile-item">
+                            <div class="profile-label">Member Since:</div>
+                            <div class="profile-value" id="profile-created">--</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>🕐 Session Information</h3>
+                    <div id="login-info-container">
+                        <div class="loading-message">Loading session information...</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>📊 Activity Timeline</h3>
+                    <div class="activity-filters">
+                        <button class="btn" onclick="window.UserActivityManager.loadActivity()">🔄 Refresh</button>
+                    </div>
+                    <div id="activity-container">
+                        <div class="loading-message">Loading your activity...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Keep ALL your original JavaScript files exactly as they are -->
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/utils/helpers.js"></script>
+    <script src="assets/js/services/api.js"></script>
+    <script src="assets/js/services/websocket.js"></script>
+    <script src="assets/js/components/charts.js"></script>
+    <script src="assets/js/components/alerts.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.js"></script>
+    <script src="assets/js/components/notification-indicator.js"></script>
+    <script src="assets/js/components/explainer.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/components/dashboard.js"></script>
+
+    <!-- YOUR ORIGINAL SCRIPT SECTION - UNCHANGED -->
+    <script>
+        class RoleManager {
+            constructor() {
+                this.currentUser = null;
+                this.isAdmin = false;
+            }
+
+            async initialize() {
+                try {
+                    const response = await fetch('/api/auth/verify', {
+                        credentials: 'include'
+                    });
+                    const data = await response.json();
+
+                    if (data.authenticated && data.user) {
+                        this.currentUser = data.user;
+                        this.isAdmin = data.user.role === 'admin';
+
+                        this.updateUIForRole();
+                        this.displayUserInfo();
+
+                        console.log('Role manager initialized:', this.currentUser);
+                    } else {
+                        window.location.href = '/login';
+                    }
+                } catch (error) {
+                    console.error('Role initialization failed:', error);
+                    window.location.href = '/login';
+                }
+            }
+
+            canAccessPage(pageName) {
+                const adminOnlyPages = ['user-management', 'audit-logs'];
+                const userOnlyPages = ['my-activity'];
+
+                if (this.isAdmin) {
+                    return !userOnlyPages.includes(pageName);
+                }
+
+                if (adminOnlyPages.includes(pageName)) {
+                    return false;
+                }
+
+                return true;
+            }
+
+            updateUIForRole() {
+                const adminItems = document.querySelectorAll('.admin-only');
+                const userItems = document.querySelectorAll('.user-only');
+
+                if (this.isAdmin) {
+                    adminItems.forEach(item => item.style.display = 'block');
+                    userItems.forEach(item => item.style.display = 'none');
+                } else {
+                    adminItems.forEach(item => item.style.display = 'none');
+                    userItems.forEach(item => item.style.display = 'block');
+                }
+            }
+
+            displayUserInfo() {
+                const usernameDisplay = document.getElementById('username-display');
+                const roleBadge = document.getElementById('role-badge');
+
+                if (usernameDisplay && this.currentUser) {
+                    usernameDisplay.textContent = `User: ${this.currentUser.username}`;
+                }
+
+                if (roleBadge && this.currentUser) {
+                    const roleClass = this.isAdmin ? 'admin' : 'user';
+                    const roleText = this.isAdmin ? 'ADMIN' : 'USER';
+                    roleBadge.innerHTML = `<span class="role-badge ${roleClass}">${roleText}</span>`;
+                }
+            }
+
+            getCurrentUser() {
+                return this.currentUser;
+            }
+
+            isUserAdmin() {
+                return this.isAdmin;
+            }
+        }
+
+        class LogoutManager {
+            constructor() {
+                this.setupLogoutButton();
+            }
+
+            setupLogoutButton() {
+                const logoutBtn = document.getElementById('logout-btn');
+                if (logoutBtn) {
+                    logoutBtn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        this.handleLogout();
+                    });
+                }
+            }
+
+            async handleLogout() {
+                if (!confirm('Are you sure you want to logout?')) {
+                    return;
+                }
+
+                try {
+                    const response = await fetch('/api/auth/logout', {
+                        method: 'POST',
+                        credentials: 'include'
+                    });
+
+                    if (response.ok) {
+                        window.Helpers.showNotification('Logged out successfully', 'success', 2000);
+                        localStorage.clear();
+
+                        setTimeout(() => {
+                            window.location.href = '/login';
+                        }, 1000);
+                    } else {
+                        window.Helpers.showNotification('Logout failed', 'error');
+                    }
+                } catch (error) {
+                    console.error('Logout error:', error);
+                    window.location.href = '/login';
+                }
+            }
+        }
+
+        window.logoutManager = new LogoutManager();
+
+        document.addEventListener('DOMContentLoaded', async function () {
+            await window.roleManager.initialize();
+            const navItems = document.querySelectorAll('.nav-item');
+            const pages = document.querySelectorAll('.page');
+            const mobileToggle = document.getElementById('mobile-nav-toggle');
+            const sidebar = document.getElementById('nav-sidebar');
+
+            navItems.forEach(item => {
+                item.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const targetPage = this.getAttribute('data-page');
+
+                    if (this.id === 'logout-btn') {
+                        return;
+                    }
+
+                    if (window.roleManager && !window.roleManager.canAccessPage(targetPage)) {
+                        window.Helpers.showNotification('Access denied: insufficient permissions', 'error');
+                        return;
+                    }
+
+                    window.history.pushState({}, '', `#${targetPage}`);
+
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    this.classList.add('active');
+
+                    pages.forEach(page => page.classList.remove('active'));
+                    document.getElementById(`${targetPage}-page`).classList.add('active');
+
+                    handlePageSwitch(targetPage);
+                });
+            });
+
+            function handlePageSwitch(targetPage) {
+                console.log('Switching to page:', targetPage);
+
+                if (targetPage === 'dashboard') {
+                    const systemCard = document.getElementById('system-performance-card');
+                    if (systemCard) {
+                        systemCard.style.display = 'none';
+                    }
+
+                    setTimeout(() => {
+                        if (window.Dashboard && window.Dashboard.initialized) {
+                            console.log('Refreshing dashboard data...');
+                            window.Dashboard.loadStats();
+                            window.Dashboard.loadPerformanceMetrics();
+                            window.Dashboard.loadChartData();
+                        }
+                    }, 100);
+
+                } else if (targetPage === 'upload') {
+                    setTimeout(async () => {
+                        if (window.Dashboard) {
+                            console.log('📂 Navigating to upload page, restoring state...');
+                            const restored = window.Dashboard.restorePaginationState();
+
+                            if (restored) {
+                                console.log('✅ Upload session restored from state');
+                            } else {
+                                console.log('ℹ️ No previous upload session available');
+                            }
+                        }
+                    }, 100);
+                } else if (targetPage === 'audit-logs') {
+                    const systemCard = document.getElementById('system-performance-card');
+                    if (systemCard) {
+                        systemCard.style.display = 'block';
+                    }
+                    setTimeout(() => {
+                        if (window.auditLogsManager) {
+                            window.auditLogsManager.init();
+                        }
+                    }, 100);
+
+                } else if (targetPage === 'user-management') {
+                    setTimeout(() => {
+                        if (window.userManager) {
+                            window.userManager.init();
+                        }
+                    }, 100);
+
+                } else if (targetPage === 'my-activity') {
+                    setTimeout(() => {
+                        if (window.UserActivityManager) {
+                            window.UserActivityManager.init();
+                        }
+                    }, 100);
+
+                } else if (targetPage === 'notifications') {
+                    setTimeout(() => {
+                        if (window.AlertManager) {
+                            window.AlertManager.init();
+                        }
+                        setTimeout(() => {
+                            if (window.NotificationIndicator) {
+                                window.NotificationIndicator.markAllAsRead();
+                            }
+                        }, 2000);
+                    }, 100);
+                } else {
+                    const systemCard = document.getElementById('system-performance-card');
+                    if (systemCard) {
+                        systemCard.style.display = 'none';
+                    }
+                }
+            }
+
+            window.debugUploadState = function () {
+                console.log('🐛 Upload State Debug:');
+                console.log('Current pagination state:', window.Dashboard.paginationState);
+                console.log('localStorage state:', localStorage.getItem('uploadPaginationState'));
+
+                const restored = window.Dashboard.restorePaginationState();
+                console.log('Restore test result:', restored);
+            };
+
+            if (mobileToggle) {
+                mobileToggle.addEventListener('click', function () {
+                    sidebar.classList.toggle('open');
+                });
+            }
+
+            window.addEventListener('popstate', function () {
+                const hash = window.location.hash.substring(1) || 'dashboard';
+                const targetNav = document.querySelector(`[data-page="${hash}"]`);
+                if (targetNav) {
+                    targetNav.click();
+                }
+            });
+
+            const initialHash = window.location.hash.substring(1) || 'dashboard';
+            const initialNav = document.querySelector(`[data-page="${initialHash}"]`);
+            if (initialNav) {
+                initialNav.click();
+            }
+        });
+
+        class AuditLogsManager {
+            constructor() {
+                this.apiBaseUrl = '/api';
+                this.refreshInterval = null;
+            }
+
+            async init() {
+                this.setupEventListeners();
+                await this.loadTrainingLogs();
+                this.startAutoRefresh();
+            }
+
+            setupEventListeners() {
+                const refreshBtn = document.getElementById('refresh-logs-btn');
+                const logFilter = document.getElementById('log-filter');
+
+                if (refreshBtn) {
+                    refreshBtn.addEventListener('click', () => this.loadTrainingLogs());
+                }
+
+                if (logFilter) {
+                    logFilter.addEventListener('change', (e) => this.filterLogs(e.target.value));
+                }
+            }
+
+            async loadTrainingLogs() {
+                try {
+                    const response = await window.API.authManager.authenticatedFetch(`${this.apiBaseUrl}/training-logs`);
+                    const data = await response.json();
+
+                    this.displaySystemHealth(data.system_health);
+                    this.displayTrainingLogs(data.training_logs);
+                    this.displaySystemPerformanceMetrics(data.system_health.performance);
+                } catch (error) {
+                    console.error('Failed to load training logs:', error);
+                    this.showError('Failed to load training logs: ' + error.message);
+                }
+            }
+
+            displaySystemHealth(healthData) {
+                const overallStatus = document.getElementById('overall-status');
+                const healthTimestamp = document.getElementById('health-timestamp');
+                const healthDetails = document.getElementById('health-details');
+
+                if (overallStatus && healthData) {
+                    overallStatus.textContent = healthData.overall_status ? healthData.overall_status.toUpperCase() : 'UNKNOWN';
+                    overallStatus.className = `status-indicator ${healthData.overall_status || 'error'}`;
+                }
+
+                if (healthTimestamp && healthData) {
+                    healthTimestamp.textContent = healthData.timestamp ? new Date(healthData.timestamp).toLocaleString() : 'Unknown';
+                }
+
+                if (healthDetails && healthData) {
+                    const components = [
+                        {
+                            name: 'Database',
+                            status: healthData.database?.database_connected,
+                            details: `Tables: ${healthData.database?.tables_accessible ? 'OK' : 'Error'}`
+                        },
+                        {
+                            name: 'System Performance',
+                            status: healthData.performance?.cpu_usage_percent < 80,
+                            details: `CPU: ${healthData.performance?.cpu_usage_percent?.toFixed(1) || 'N/A'}%`
+                        }
+                    ];
+
+                    healthDetails.innerHTML = components.map(comp => `
+                        <div class="health-component ${comp.status ? 'healthy' : 'error'}">
+                            <div class="component-title">${comp.name}</div>
+                            <div class="component-status">
+                                Status: ${comp.status ? 'Healthy' : 'Issue'}<br>
+                                ${comp.details}
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            displayTrainingLogs(logs) {
+                const container = document.getElementById('training-logs-container');
+                if (!container) return;
+
+                if (!logs || logs.length === 0) {
+                    container.innerHTML = '<div class="loading-message">No training logs available. Run model training to generate logs.</div>';
+                    return;
+                }
+
+                container.innerHTML = logs.map(log => this.createLogEntry(log)).join('');
+                this.allLogs = logs;
+            }
+
+            createLogEntry(log) {
+                const timestamp = new Date(log.timestamp).toLocaleString();
+                const categoryTag = log.category ? `<span class="log-category">${log.category.toUpperCase()}</span>` : '';
+
+                return `
+                    <div class="log-entry" data-category="${log.category || 'general'}" data-level="${log.level}">
+                        <div class="log-header">
+                            <div>
+                                ${categoryTag}
+                                <span class="log-level ${log.level}">${log.level}</span>
+                            </div>
+                            <span class="log-timestamp">${timestamp}</span>
+                        </div>
+                        <div class="log-message">${log.message}</div>
+                        ${log.details ? `<div class="log-details">${log.details}</div>` : ''}
+                    </div>
+                `;
+            }
+
+            displaySystemPerformanceMetrics(performance) {
+                const container = document.getElementById('system-performance-metrics');
+                if (!container || !performance) return;
+
+                const metrics = [
+                    {
+                        label: 'CPU Usage',
+                        value: `${performance.cpu_usage_percent?.toFixed(1) || '0'}%`,
+                        status: (performance.cpu_usage_percent || 0) < 80 ? 'healthy' : 'warning'
+                    },
+                    {
+                        label: 'Memory Usage',
+                        value: `${performance.memory_usage_percent?.toFixed(1) || '0'}%`,
+                        status: (performance.memory_usage_percent || 0) < 85 ? 'healthy' : 'warning'
+                    },
+                    {
+                        label: 'Memory Total',
+                        value: `${performance.memory_total_gb || 0} GB`
+                    },
+                    {
+                        label: 'Disk Usage',
+                        value: `${performance.disk_usage_percent || 0}%`,
+                        status: (performance.disk_usage_percent || 0) < 90 ? 'healthy' : 'warning'
+                    }
+                ];
+
+                container.innerHTML = metrics.map(metric => `
+                    <div class="performance-card">
+                        <div class="performance-value ${metric.status || ''}">${metric.value}</div>
+                        <div class="performance-label">${metric.label}</div>
+                    </div>
+                `).join('');
+            }
+
+            filterLogs(category) {
+                if (!this.allLogs) return;
+
+                const container = document.getElementById('training-logs-container');
+                if (!container) return;
+
+                const filteredLogs = category === 'all'
+                    ? this.allLogs
+                    : this.allLogs.filter(log => log.category === category);
+
+                if (filteredLogs.length === 0) {
+                    container.innerHTML = `<div class="loading-message">No logs found for category: ${category}</div>`;
+                } else {
+                    container.innerHTML = filteredLogs.map(log => this.createLogEntry(log)).join('');
+                }
+            }
+
+            showError(message) {
+                const container = document.getElementById('training-logs-container');
+                if (container) {
+                    container.innerHTML = `<div class="loading-message" style="color: #e74c3c;">Error: ${message}</div>`;
+                }
+            }
+
+            startAutoRefresh() {
+                this.refreshInterval = setInterval(() => {
+                    this.loadTrainingLogs();
+                }, 30000);
+            }
+
+            stopAutoRefresh() {
+                if (this.refreshInterval) {
+                    clearInterval(this.refreshInterval);
+                    this.refreshInterval = null;
+                }
+            }
+        }
+
+        class UserManagementManager {
+            constructor() {
+                this.apiBaseUrl = '/api';
+            }
+
+            async init() {
+                await this.loadUsers();
+            }
+
+            async loadUsers() {
+                try {
+                    const response = await window.API.authManager.authenticatedFetch(`${this.apiBaseUrl}/admin/users`);
+                    const data = await response.json();
+
+                    if (data.users) {
+                        this.displayUsers(data.users);
+                        this.updateUserStats(data.users);
+                    }
+                } catch (error) {
+                    console.error('Failed to load users:', error);
+                    document.getElementById('users-container').innerHTML = `
+                <div style="text-align: center; color: #e74c3c; padding: 20px;">
+                    Failed to load users: ${error.message}
+                </div>
+            `;
+                }
+            }
+
+            displayUsers(users) {
+                const container = document.getElementById('users-container');
+
+                if (users.length === 0) {
+                    container.innerHTML = '<div class="loading-message">No users found</div>';
+                    return;
+                }
+
+                container.innerHTML = users.map(user => `
+            <div class="user-card ${user.is_active ? '' : 'inactive'}">
+                <div class="user-info-section">
+                    <div class="user-name">
+                        ${user.username}
+                        <span class="role-badge ${user.role}">${user.role.toUpperCase()}</span>
+                        ${user.is_active ? '' : '<span style="color: #e74c3c; margin-left: 10px;">[INACTIVE]</span>'}
+                    </div>
+                    <div class="user-email">${user.email}</div>
+                    <div class="user-meta">
+                        <span>📦 Uploads: ${user.upload_count || 0}</span>
+                        <span>📅 Joined: ${new Date(user.created_at).toLocaleDateString()}</span>
+                        <span>🕐 Last Login: ${user.last_login ? new Date(user.last_login).toLocaleDateString() : 'Never'}</span>
+                    </div>
+                </div>
+                <div class="user-actions">
+                    <button class="user-action-btn btn-delete" 
+                            onclick="window.userManager.deleteUser(${user.id}, '${user.username}')"
+                            ${user.role === 'admin' ? 'disabled title="Cannot delete admin users"' : ''}>
+                        🗑️ Delete
+                    </button>
+                </div>
+            </div>
+        `).join('');
+            }
+
+            updateUserStats(users) {
+                const stats = {
+                    total: users.length,
+                    active: users.filter(u => u.is_active).length,
+                    admin: users.filter(u => u.role === 'admin').length,
+                    regular: users.filter(u => u.role === 'user').length
+                };
+
+                document.getElementById('total-users').textContent = stats.total;
+                document.getElementById('active-users').textContent = stats.active;
+                document.getElementById('admin-users').textContent = stats.admin;
+                document.getElementById('regular-users').textContent = stats.regular;
+            }
+
+            async deleteUser(userId, username) {
+                if (!confirm(`⚠️ PERMANENT DELETION WARNING\n\nAre you sure you want to permanently delete user "${username}"?\n\nThis action CANNOT be undone. The user and all their sessions will be permanently removed.`)) {
+                    return;
+                }
+
+                try {
+                    const response = await window.API.authManager.authenticatedFetch(
+                        `${this.apiBaseUrl}/admin/users/${userId}`,
+                        { method: 'DELETE' }
+                    );
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        window.Helpers.showNotification(`User "${username}" permanently deleted`, 'success');
+                        await this.loadUsers();
+                    } else {
+                        window.Helpers.showNotification(data.error || 'Failed to delete user', 'error');
+                    }
+                } catch (error) {
+                    console.error('Delete user error:', error);
+                    window.Helpers.showNotification('Failed to delete user', 'error');
+                }
+            }
+        }
+
+        class UserActivityManager {
+            constructor() {
+                this.apiBaseUrl = '/api';
+            }
+
+            async init() {
+                await this.loadProfile();
+                await this.loadActivity();
+            }
+
+            async loadProfile() {
+                try {
+                    const response = await window.API.authManager.authenticatedFetch(`${this.apiBaseUrl}/user/profile`);
+                    const profile = await response.json();
+
+                    document.getElementById('profile-username').textContent = profile.username || '--';
+                    document.getElementById('profile-email').textContent = profile.email || '--';
+                    document.getElementById('profile-uploads').textContent = profile.total_uploads || 0;
+                    document.getElementById('profile-created').textContent = profile.created_at
+                        ? new Date(profile.created_at).toLocaleDateString()
+                        : '--';
+                } catch (error) {
+                    console.error('Failed to load profile:', error);
+                }
+            }
+
+            async loadActivity() {
+                try {
+                    const response = await window.API.authManager.authenticatedFetch(`${this.apiBaseUrl}/user/activity?limit=50`);
+                    const data = await response.json();
+
+                    if (data.user_info) {
+                        this.displayLoginInfo(data.user_info);
+                    }
+
+                    if (data.activities) {
+                        this.displayActivity(data.activities);
+                    }
+                } catch (error) {
+                    console.error('Failed to load activity:', error);
+                    document.getElementById('activity-container').innerHTML = `
+                <div style="text-align: center; color: #e74c3c; padding: 20px;">
+                    Failed to load activity: ${error.message}
+                </div>
+            `;
+                }
+            }
+
+            displayLoginInfo(userInfo) {
+                const container = document.getElementById('login-info-container');
+
+                if (!container) {
+                    console.warn('Login info container not found');
+                    return;
+                }
+
+                const lastLogin = userInfo.last_login || 'Never';
+                const accountCreated = userInfo.account_created || 'Unknown';
+                const timezone = userInfo.timezone || 'PH Time';
+
+                container.innerHTML = `
+            <div class="login-info-card">
+                <div class="login-info-grid">
+                    <div>
+                        <div class="login-info-item-label">🕐 LAST LOGIN</div>
+                        <div class="login-info-item-value" style="color: #00ff88;">${lastLogin}</div>
+                        <div class="login-info-item-timezone">${timezone}</div>
+                    </div>
+                    <div>
+                        <div class="login-info-item-label">📅 ACCOUNT CREATED</div>
+                        <div class="login-info-item-value" style="color: #3498db;">${accountCreated}</div>
+                        <div class="login-info-item-timezone">${timezone}</div>
+                    </div>
+                </div>
+            </div>
+        `;
+            }
+
+            displayActivity(activities) {
+                const container = document.getElementById('activity-container');
+
+                if (activities.length === 0) {
+                    container.innerHTML = `
+                <div class="loading-message">
+                    No activity recorded yet. Upload a dataset to get started!
+                </div>
+            `;
+                    return;
+                }
+
+                container.innerHTML = activities.map(activity => `
+            <div class="activity-item">
+                <div class="activity-header">
+                    <span class="activity-type">${this.formatActivityType(activity.activity_type)}</span>
+                    <span class="activity-timestamp">${this.formatTimestamp(activity.timestamp)}</span>
+                </div>
+                <div class="activity-description">${activity.description}</div>
+                ${activity.ip_address ? `<div class="activity-ip">IP: ${activity.ip_address}</div>` : ''}
+            </div>
+        `).join('');
+            }
+
+            formatTimestamp(timestamp) {
+                try {
+                    const date = new Date(timestamp);
+                    const phTime = new Date(date.toLocaleString('en-US', {
+                        timeZone: 'Asia/Manila'
+                    }));
+
+                    return phTime.toLocaleString('en-US', {
+                        month: '2-digit',
+                        day: '2-digit',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit',
+                        hour12: true
+                    });
+                } catch (error) {
+                    console.error('Timestamp formatting error:', error);
+                    return new Date(timestamp).toLocaleString();
+                }
+            }
+
+            formatActivityType(type) {
+                const types = {
+                    'dataset_upload': '📤 UPLOAD',
+                    'login': '🔐 LOGIN',
+                    'logout': '🚪 LOGOUT',
+                    'detection': '🔍 DETECTION',
+                    'user_deletion': '🗑️ DELETE',
+                    'alert_created': '🚨 ALERT'
+                };
+                return types[type] || type.toUpperCase();
+            }
+        }
+
+        window.userManager = new UserManagementManager();
+        window.UserActivityManager = new UserActivityManager();
+        window.roleManager = new RoleManager();
+        window.auditLogsManager = new AuditLogsManager();
+
+        window.addEventListener('DOMContentLoaded', () => {
+        });
+
+        window.addEventListener('beforeunload', () => {
+            if (auditLogsManager) {
+                auditLogsManager.stopAutoRefresh();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                if (window.AlertManager) {
+                    window.AlertManager.init();
+                }
+            }, 500);
+        });
+
+        window.addEventListener('hashchange', () => {
+            if (window.location.hash === '#notifications') {
+                if (window.AlertManager) {
+                    window.AlertManager.loadAlerts();
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

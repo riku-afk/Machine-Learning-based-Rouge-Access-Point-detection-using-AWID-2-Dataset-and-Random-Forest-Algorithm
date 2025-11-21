@@ -1,0 +1,12 @@
+ROGUE ACCESS POINT DETECTION SUMMARY
+==================================================
+
+Total Packets Analyzed: 3857
+Normal Traffic: 3691 (95.70%)
+Attack Traffic: 166 (4.30%)
+
+Detection Breakdown:
+  Normal Traffic: 3691 (95.70%)
+  Impersonation Attack: 106 (2.75%)
+  Flooding Attack: 45 (1.17%)
+  Injection Attack: 15 (0.39%)

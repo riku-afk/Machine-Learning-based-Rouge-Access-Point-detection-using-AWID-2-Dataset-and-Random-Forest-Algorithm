@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Rogue AP Detection System</title>
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        /* Login Page Specific Styles */
+        body {
+            background: #1a1d2e;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 20px;
+            font-family: 'Consolas', monospace;
+        }
+
+        .login-container {
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid #807e7e;
+            border-radius: 12px;
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+        }
+
+        .login-header {
+            margin-bottom: 30px;
+        }
+
+        .login-header h1 {
+            color: white;
+            margin: 0 0 10px 0;
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .login-header p {
+            color: #bdc3c7;
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border: 1px solid #807e7e;
+            border-radius: 6px;
+            overflow: hidden;
+            color: white;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Consolas', monospace;
+            font-size: 0.9rem;
+            border: none;
+        }
+
+        .auth-tab.active {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+            font-weight: bold;
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ecf0f1;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #807e7e;
+            border-radius: 6px;
+            background: rgba(0, 0, 0, 0.3);
+            color: #ecf0f1;
+            font-size: 1rem;
+            font-family: 'Consolas', monospace;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #807e7e;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .form-group input.error {
+            border-color: #e74c3c;
+            box-shadow: 0 0 10px rgba(231, 76, 60, 0.3);
+        }
+
+        .field-error {
+            color: #e74c3c;
+            font-size: 0.8rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .auth-btn {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            font-family: 'Consolas', monospace;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .auth-btn:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+        }
+
+        .auth-btn:active {
+            transform: translateY(0);
+        }
+
+        .auth-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .error-message,
+        .success-message {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-family: 'Consolas', monospace;
+            display: none;
+        }
+
+        .error-message {
+            background: rgba(231, 76, 60, 0.2);
+            color: #e74c3c;
+            border: 1px solid #e74c3c;
+        }
+
+        .success-message {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+            border: 1px solid #00ff88;
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(0, 255, 136, 0.3);
+            border-top: 2px solid #00ff88;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .register-form {
+            display: none;
+        }
+
+        .password-strength {
+            margin-top: 5px;
+            font-size: 0.8rem;
+        }
+
+        .strength-weak {
+            color: #e74c3c;
+        }
+
+        .strength-medium {
+            color: #f39c12;
+        }
+
+        .strength-strong {
+            color: #00ff88;
+        }
+
+        /* Forgot Password Link Style */
+        .forgot-password-link {
+            text-align: right;
+            margin-top: -10px;
+            margin-bottom: 10px;
+        }
+
+        .forgot-password-link a {
+            color: #2ecc71;
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: color 0.3s ease;
+            font-family: 'Consolas', monospace;
+        }
+
+        .forgot-password-link a:hover {
+            color: #27ae60;
+            text-decoration: underline;
+        }
+
+        /* Password Toggle Styles */
+        .password-input-wrapper {
+            position: relative;
+        }
+
+        .password-input-wrapper input {
+            padding-right: 45px;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #bdc3c7;
+            cursor: pointer;
+            padding: 5px;
+            transition: color 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        .password-toggle .material-icons {
+            font-size: 20px;
+        }
+
+        .password-toggle:hover {
+            color: #2ecc71;
+        }
+
+        .password-toggle:focus {
+            outline: none;
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 30px 20px;
+                margin: 10px;
+            }
+
+            .login-header h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <h1>ROGUE AP DETECTION</h1>
+            <p id="authHeaderText">Authentication Required</p>
+        </div>
+
+        <div class="auth-tabs">
+            <button class="auth-tab active" id="loginTab" onclick="switchTab('login')">LOGIN</button>
+            <button class="auth-tab" id="registerTab" onclick="switchTab('register')">REGISTER</button>
+        </div>
+
+        <div id="errorMessage" class="error-message"></div>
+        <div id="successMessage" class="success-message"></div>
+
+        <!-- LOGIN FORM -->
+        <form id="loginForm" class="auth-form login-form">
+            <div class="form-group">
+                <label for="loginUsername">Username or Email</label>
+                <input type="text" id="loginUsername" name="username" required
+                    placeholder="Enter your username or email">
+            </div>
+
+            <div class="form-group">
+                <label for="loginPassword">Password</label>
+                <div class="password-input-wrapper">
+                    <input type="password" id="loginPassword" name="password" required
+                        placeholder="Enter your password">
+                    <button type="button" class="password-toggle" onclick="togglePassword('loginPassword', this)"
+                        aria-label="Show password">
+                        <span class="material-icons">visibility</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Forgot Password Link -->
+            <div class="forgot-password-link">
+                <a href="/reset-password">Forgot Password?</a>
+            </div>
+
+            <button type="submit" class="auth-btn" id="loginBtn">
+                <span id="loginText">AUTHENTICATE</span>
+                <div id="loginSpinner" class="loading-spinner"></div>
+            </button>
+        </form>
+
+        <!-- REGISTRATION FORM -->
+        <form id="registerForm" class="auth-form register-form">
+            <div class="form-group">
+                <label for="regUsername">Username</label>
+                <input type="text" id="regUsername" name="username" required
+                    placeholder="Choose a username (3+ characters)">
+                <div id="usernameError" class="field-error"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="regEmail">Email Address</label>
+                <input type="email" id="regEmail" name="email" required placeholder="Enter your email address">
+                <div id="emailError" class="field-error"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="regPassword">Password</label>
+                <div class="password-input-wrapper">
+                    <input type="password" id="regPassword" name="password" required
+                        placeholder="Password (6+ chars, 1 uppercase, 1 number)">
+                    <button type="button" class="password-toggle" onclick="togglePassword('regPassword', this)"
+                        aria-label="Show password">
+                        <span class="material-icons">visibility</span>
+                    </button>
+                </div>
+                <div id="passwordStrength" class="password-strength"></div>
+                <div id="passwordError" class="field-error"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="regConfirmPassword">Confirm Password</label>
+                <div class="password-input-wrapper">
+                    <input type="password" id="regConfirmPassword" name="confirm_password" required
+                        placeholder="Confirm your password">
+                    <button type="button" class="password-toggle" onclick="togglePassword('regConfirmPassword', this)"
+                        aria-label="Show password">
+                        <span class="material-icons">visibility</span>
+                    </button>
+                </div>
+                <div id="confirmError" class="field-error"></div>
+            </div>
+
+            <button type="submit" class="auth-btn" id="registerBtn">
+                <span id="registerText">CREATE ACCOUNT</span>
+                <div id="registerSpinner" class="loading-spinner"></div>
+            </button>
+        </form>
+    </div>
+
+    <script>
+        class AuthManager {
+            constructor() {
+                this.apiBaseUrl = '/api';
+                this.currentMode = 'login';
+                this.init();
+            }
+
+            init() {
+                this.checkSystemStatus();
+                this.setupEventListeners();
+                this.checkExistingSession();
+            }
+
+            setupEventListeners() {
+                document.getElementById('loginForm').addEventListener('submit', (e) => this.handleLogin(e));
+                document.getElementById('registerForm').addEventListener('submit', (e) => this.handleRegister(e));
+                document.getElementById('regUsername').addEventListener('blur', () => this.validateUsername());
+                document.getElementById('regEmail').addEventListener('blur', () => this.validateEmail());
+                document.getElementById('regPassword').addEventListener('input', () => this.checkPasswordStrength());
+                document.getElementById('regConfirmPassword').addEventListener('blur', () => this.validatePasswordMatch());
+            }
+
+            switchTab(mode) {
+                this.currentMode = mode;
+                const loginTab = document.getElementById('loginTab');
+                const registerTab = document.getElementById('registerTab');
+                const loginForm = document.querySelector('.login-form');
+                const registerForm = document.querySelector('.register-form');
+                const headerText = document.getElementById('authHeaderText');
+
+                if (mode === 'login') {
+                    loginTab.classList.add('active');
+                    registerTab.classList.remove('active');
+                    loginForm.style.display = 'flex';
+                    registerForm.style.display = 'none';
+                    headerText.textContent = 'Authentication Required';
+                } else {
+                    registerTab.classList.add('active');
+                    loginTab.classList.remove('active');
+                    registerForm.style.display = 'flex';
+                    loginForm.style.display = 'none';
+                    headerText.textContent = 'Create New Account';
+                }
+
+                this.hideMessages();
+                this.clearErrors();
+            }
+
+            async validateUsername() {
+                const username = document.getElementById('regUsername').value.trim();
+                const input = document.getElementById('regUsername');
+
+                if (username.length < 3) {
+                    this.showFieldError('usernameError', 'Username must be at least 3 characters');
+                    input.classList.add('error');
+                    return false;
+                }
+
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/auth/check-availability`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.username_taken) {
+                        this.showFieldError('usernameError', 'Username is already taken');
+                        input.classList.add('error');
+                        return false;
+                    } else {
+                        this.hideFieldError('usernameError');
+                        input.classList.remove('error');
+                        return true;
+                    }
+                } catch (error) {
+                    console.error('Username validation error:', error);
+                    return true;
+                }
+            }
+
+            async validateEmail() {
+                const email = document.getElementById('regEmail').value.trim();
+                const input = document.getElementById('regEmail');
+
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(email)) {
+                    this.showFieldError('emailError', 'Please enter a valid email address');
+                    input.classList.add('error');
+                    return false;
+                }
+
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/auth/check-availability`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.email_taken) {
+                        this.showFieldError('emailError', 'Email is already registered');
+                        input.classList.add('error');
+                        return false;
+                    } else {
+                        this.hideFieldError('emailError');
+                        input.classList.remove('error');
+                        return true;
+                    }
+                } catch (error) {
+                    console.error('Email validation error:', error);
+                    return true;
+                }
+            }
+
+            checkPasswordStrength() {
+                const password = document.getElementById('regPassword').value;
+                const strengthDiv = document.getElementById('passwordStrength');
+                const input = document.getElementById('regPassword');
+
+                if (password.length === 0) {
+                    strengthDiv.textContent = '';
+                    input.classList.remove('error');
+                    return;
+                }
+
+                let strength = 0;
+                let feedback = [];
+
+                const hasUpperCase = /[A-Z]/.test(password);
+                const hasNumber = /[0-9]/.test(password);
+                const hasMinLength = password.length >= 6;
+
+                if (hasMinLength) strength++;
+                else feedback.push('at least 6 characters');
+
+                if (/[a-z]/.test(password)) strength++;
+                else feedback.push('lowercase letter');
+
+                if (hasUpperCase) strength++;
+                else feedback.push('uppercase letter');
+
+                if (hasNumber) strength++;
+                else feedback.push('number');
+
+                if (/[^A-Za-z0-9]/.test(password)) strength++;
+                else feedback.push('special character');
+
+                if (strength <= 2) {
+                    strengthDiv.innerHTML = '<span class="strength-weak">⚠ Weak password</span> - Need: ' + feedback.join(', ');
+                } else if (strength === 3 || strength === 4) {
+                    strengthDiv.innerHTML = '<span class="strength-medium">⚡ Medium password</span>' + (feedback.length > 0 ? ' - Missing: ' + feedback.join(', ') : '');
+                } else {
+                    strengthDiv.innerHTML = '<span class="strength-strong">✓ Strong password!</span>';
+                }
+
+                if (!hasUpperCase || !hasNumber || !hasMinLength) {
+                    input.classList.add('error');
+                } else {
+                    input.classList.remove('error');
+                }
+            }
+
+            validatePasswordMatch() {
+                const password = document.getElementById('regPassword').value;
+                const confirmPassword = document.getElementById('regConfirmPassword').value;
+                const input = document.getElementById('regConfirmPassword');
+
+                if (confirmPassword && password !== confirmPassword) {
+                    this.showFieldError('confirmError', 'Passwords do not match');
+                    input.classList.add('error');
+                    return false;
+                } else {
+                    this.hideFieldError('confirmError');
+                    input.classList.remove('error');
+                    return true;
+                }
+            }
+
+            showFieldError(elementId, message) {
+                const errorDiv = document.getElementById(elementId);
+                errorDiv.textContent = message;
+                errorDiv.style.display = 'block';
+            }
+
+            hideFieldError(elementId) {
+                const errorDiv = document.getElementById(elementId);
+                errorDiv.style.display = 'none';
+            }
+
+            clearErrors() {
+                const errorDivs = document.querySelectorAll('.field-error');
+                const inputs = document.querySelectorAll('input');
+
+                errorDivs.forEach(div => div.style.display = 'none');
+                inputs.forEach(input => input.classList.remove('error'));
+
+                document.getElementById('passwordStrength').textContent = '';
+            }
+
+            async handleRegister(event) {
+                event.preventDefault();
+
+                const username = document.getElementById('regUsername').value.trim();
+                const email = document.getElementById('regEmail').value.trim();
+                const password = document.getElementById('regPassword').value;
+                const confirmPassword = document.getElementById('regConfirmPassword').value;
+
+                if (!username || !email || !password || !confirmPassword) {
+                    this.showError('Please fill in all fields');
+                    return;
+                }
+
+                if (username.length < 3) {
+                    this.showError('Username must be at least 3 characters long');
+                    return;
+                }
+
+                if (password.length < 6) {
+                    this.showError('Password must be at least 6 characters long');
+                    return;
+                }
+
+                if (!/[A-Z]/.test(password)) {
+                    this.showError('⚠ Password must contain at least one uppercase letter (A-Z)');
+                    return;
+                }
+
+                if (!/[0-9]/.test(password)) {
+                    this.showError('⚠ Password must contain at least one number (0-9)');
+                    return;
+                }
+
+                if (password !== confirmPassword) {
+                    this.showError('Passwords do not match');
+                    return;
+                }
+
+                this.setLoading('register', true);
+                this.hideMessages();
+
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/auth/register`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            username,
+                            email,
+                            password,
+                            confirm_password: confirmPassword
+                        }),
+                        credentials: 'include'
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        this.showSuccess('✓ [ACCOUNT CREATED] You can now login with your credentials');
+                        setTimeout(() => this.switchTab('login'), 2000);
+                        document.getElementById('registerForm').reset();
+                        this.clearErrors();
+                    } else {
+                        this.showError('[REGISTRATION FAILED] ' + (data.error || 'Registration failed'));
+                    }
+                } catch (error) {
+                    console.error('Registration error:', error);
+                    this.showError('[NETWORK ERROR] Please check your connection');
+                } finally {
+                    this.setLoading('register', false);
+                }
+            }
+
+            async handleLogin(event) {
+                event.preventDefault();
+
+                const username = document.getElementById('loginUsername').value.trim();
+                const password = document.getElementById('loginPassword').value;
+
+                if (!username || !password) {
+                    this.showError('Please enter both username and password');
+                    return;
+                }
+
+                this.setLoading('login', true);
+                this.hideMessages();
+
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/auth/login`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username, password }),
+                        credentials: 'include'
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        this.showSuccess('[ACCESS GRANTED] Redirecting to dashboard...');
+                        setTimeout(() => this.redirectToDashboard(), 1500);
+                    } else {
+                        this.showError('[ACCESS DENIED] ' + (data.error || 'Authentication failed'));
+                    }
+                } catch (error) {
+                    console.error('Login error:', error);
+                    this.showError('[NETWORK ERROR] Please check your connection');
+                } finally {
+                    this.setLoading('login', false);
+                }
+            }
+
+            setLoading(type, loading) {
+                const btn = document.getElementById(`${type}Btn`);
+                const text = document.getElementById(`${type}Text`);
+                const spinner = document.getElementById(`${type}Spinner`);
+
+                if (loading) {
+                    btn.disabled = true;
+                    text.style.display = 'none';
+                    spinner.style.display = 'block';
+                } else {
+                    btn.disabled = false;
+                    text.style.display = 'block';
+                    spinner.style.display = 'none';
+                }
+            }
+
+            async checkSystemStatus() {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/health`);
+                    const data = await response.json();
+                } catch (error) {
+                    console.log('System status check failed');
+                }
+            }
+
+            async checkExistingSession() {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/auth/verify`, {
+                        credentials: 'include'
+                    });
+                    const data = await response.json();
+
+                    if (data.authenticated) {
+                        this.redirectToDashboard();
+                    }
+                } catch (error) {
+                    console.log('No existing session');
+                }
+            }
+
+            showError(message) {
+                const errorElement = document.getElementById('errorMessage');
+                errorElement.textContent = message;
+                errorElement.style.display = 'block';
+                setTimeout(() => this.hideMessages(), 5000);
+            }
+
+            showSuccess(message) {
+                const successElement = document.getElementById('successMessage');
+                successElement.textContent = message;
+                successElement.style.display = 'block';
+            }
+
+            hideMessages() {
+                document.getElementById('errorMessage').style.display = 'none';
+                document.getElementById('successMessage').style.display = 'none';
+            }
+
+            redirectToDashboard() {
+                window.location.href = '/';
+            }
+        }
+
+        // Global functions
+        function switchTab(mode) {
+            window.authManager.switchTab(mode);
+        }
+
+        function togglePassword(inputId, button) {
+            const input = document.getElementById(inputId);
+            const icon = button.querySelector('.material-icons');
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.textContent = 'visibility_off';
+                button.setAttribute('aria-label', 'Hide password');
+            } else {
+                input.type = 'password';
+                icon.textContent = 'visibility';
+                button.setAttribute('aria-label', 'Show password');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            window.authManager = new AuthManager();
+        });
+    </script>
+</body>
+
+</html>

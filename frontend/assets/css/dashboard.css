@@ -1,0 +1,748 @@
+/* ===== STATS GRID - FLEXIBLE RESPONSIVE LAYOUT ===== */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: clamp(15px, 3vw, 20px);
+    margin-bottom: clamp(20px, 4vw, 30px);
+}
+
+/* ===== STAT CARDS - HOVER & INTERACTION ===== */
+.stat-card {
+    border: 1px solid #807e7e;
+    border-radius: clamp(8px, 2vw, 12px);
+    padding: clamp(12px, 3vw, 25px);
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    min-height: clamp(100px, 15vw, 140px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+}
+
+.stat-card:active {
+    transform: translateY(-2px);
+}
+
+.stat-value {
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    font-weight: bold;
+    margin-bottom: clamp(6px, 2vw, 10px);
+    font-family: 'Consolas', monospace;
+    line-height: 1.2;
+}
+
+.stat-label {
+    color: #bdc3c7;
+    font-size: clamp(0.75rem, 1.5vw, 1rem);
+    text-transform: uppercase;
+    letter-spacing: clamp(1px, 0.3vw, 2px);
+    font-family: 'Consolas', monospace;
+    line-height: 1.4;
+    word-wrap: break-word;
+}
+
+/* Color variants for different stat types */
+.stat-total {
+    color: #00bcd4;
+}
+
+.stat-rogue {
+    color: #e74c3c;
+}
+
+.stat-safe {
+    color: #00ff88;
+}
+
+.stat-rate {
+    color: #f39c12;
+}
+
+/* ===== UPLOAD SECTION - DRAG & DROP AREA ===== */
+.upload-section {
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid #807e7e;
+    border-radius: clamp(8px, 2vw, 10px);
+    padding: clamp(20px, 4vw, 40px);
+    text-align: center;
+    margin-bottom: clamp(15px, 3vw, 20px);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    min-height: clamp(120px, 20vw, 200px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.upload-section:hover {
+    background: rgba(0, 255, 136, 0.05);
+    border-color: #00bcd4;
+}
+
+.upload-section.dragover {
+    background: rgba(0, 255, 136, 0.1);
+    border-color: #00bcd4;
+    transform: scale(1.02);
+    box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
+}
+
+.upload-icon {
+    font-size: clamp(2rem, 6vw, 4rem);
+    color: #00ff88;
+    margin-bottom: clamp(10px, 2vw, 15px);
+}
+
+.upload-text {
+    font-size: clamp(0.95rem, 2vw, 1.2rem);
+    color: #ecf0f1;
+    margin-bottom: clamp(8px, 1.5vw, 10px);
+    font-family: 'Consolas', monospace;
+    font-weight: bold;
+}
+
+.upload-hint {
+    color: #7f8c8d;
+    font-size: clamp(0.75rem, 1.5vw, 0.9rem);
+    font-family: 'Consolas', monospace;
+    line-height: 1.5;
+    margin-bottom: 5px;
+}
+
+/* ===== RESULTS CONTENT - SCROLLABLE AREA ===== */
+.results-content {
+    max-height: clamp(400px, 70vh, 900px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: clamp(8px, 2vw, 10px);
+}
+
+.upload-results {
+    max-height: none;
+    overflow: visible;
+}
+
+#upload-page .card {
+    min-height: clamp(350px, 60vh, 500px);
+}
+
+.results-container {
+    min-height: clamp(350px, 60vh, 600px);
+}
+
+#upload-results .results-content {
+    max-height: clamp(500px, 80vh, 1000px);
+    min-height: clamp(250px, 40vh, 400px);
+}
+
+/* ===== UPLOAD SUMMARY - RESULTS OVERVIEW ===== */
+.upload-summary {
+    background: rgba(0, 255, 136, 0.1);
+    border: 1px solid #00ff88;
+    border-radius: clamp(6px, 1.5vw, 8px);
+    padding: clamp(12px, 3vw, 20px);
+    margin-bottom: clamp(15px, 3vw, 20px);
+}
+
+.upload-summary h4 {
+    color: #00ff88;
+    margin-bottom: clamp(10px, 2vw, 15px);
+    font-family: 'Consolas', monospace;
+    font-size: clamp(0.95rem, 2vw, 1.2rem);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* ===== SUMMARY GRID - METRICS DISPLAY ===== */
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 110px), 1fr));
+    gap: clamp(8px, 2vw, 15px);
+}
+
+.summary-item {
+    text-align: center;
+    padding: clamp(8px, 2vw, 12px);
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: clamp(4px, 1vw, 6px);
+    border: 1px solid rgba(0, 255, 136, 0.3);
+    transition: all 0.3s ease;
+    min-height: clamp(60px, 10vw, 80px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.summary-item:hover {
+    background: rgba(0, 255, 136, 0.05);
+    border-color: #00bcd4;
+}
+
+.summary-value {
+    font-size: clamp(1.1rem, 3vw, 1.5rem);
+    font-weight: bold;
+    color: #00bcd4;
+    font-family: 'Consolas', monospace;
+    margin-bottom: 4px;
+}
+
+.summary-label {
+    font-size: clamp(0.65rem, 1.5vw, 0.8rem);
+    color: #bdc3c7;
+    text-transform: uppercase;
+    letter-spacing: clamp(0.5px, 0.2vw, 1px);
+    font-family: 'Consolas', monospace;
+    line-height: 1.3;
+}
+
+/* ===== CHART CONTAINER - VISUALIZATION AREA ===== */
+.chart-container {
+    position: relative;
+    width: 100%;
+    height: clamp(200px, 40vw, 300px);
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: clamp(6px, 1.5vw, 8px);
+    padding: clamp(10px, 2vw, 15px);
+}
+
+/* ===== METRICS GRID - PERFORMANCE DISPLAY ===== */
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+    gap: clamp(10px, 2vw, 15px);
+}
+
+.metric-item {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid #807e7e;
+    padding: clamp(12px, 3vw, 20px);
+    border-radius: clamp(6px, 1.5vw, 8px);
+    text-align: center;
+    transition: all 0.3s ease;
+    min-height: clamp(80px, 12vw, 100px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.metric-item:hover {
+    border-color: #00bcd4;
+    background: rgba(0, 188, 212, 0.1);
+    transform: translateY(-3px);
+}
+
+.metric-value {
+    font-size: clamp(1.3rem, 3vw, 2rem);
+    font-weight: bold;
+    color: #00bcd4;
+    font-family: 'Consolas', monospace;
+    margin-bottom: clamp(6px, 1.5vw, 8px);
+}
+
+.metric-label {
+    color: #bdc3c7;
+    font-size: clamp(0.7rem, 1.5vw, 0.9rem);
+    text-transform: uppercase;
+    letter-spacing: clamp(0.5px, 0.2vw, 1px);
+    font-family: 'Consolas', monospace;
+    line-height: 1.4;
+    word-wrap: break-word;
+}
+
+/* ===== RESULT DISPLAY - DETECTION RESULTS ===== */
+.result {
+    margin-top: clamp(15px, 3vw, 20px);
+    padding: clamp(12px, 3vw, 20px);
+    border-radius: clamp(6px, 1.5vw, 8px);
+    font-weight: bold;
+    font-family: 'Consolas', monospace;
+    border-left: clamp(3px, 0.5vw, 4px) solid;
+    font-size: clamp(0.9rem, 1.8vw, 1.1rem);
+    line-height: 1.5;
+}
+
+.result-legitimate {
+    background: rgba(0, 255, 136, 0.1);
+    color: #00ff88;
+    border-left-color: #00ff88;
+}
+
+.result-rogue {
+    background: rgba(231, 76, 60, 0.1);
+    color: #e74c3c;
+    border-left-color: #e74c3c;
+}
+
+/* ===== RESPONSIVE BREAKPOINTS ===== */
+
+/* Large Desktop (1400px+) */
+@media (min-width: 1400px) {
+    .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .summary-grid {
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    }
+
+    .metrics-grid {
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    }
+
+    .results-content {
+        max-height: 1100px;
+    }
+}
+
+/* Desktop (1200px - 1399px) */
+@media (max-width: 1399px) {
+    .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+/* Tablet Landscape (992px - 1199px) */
+@media (max-width: 1199px) {
+    .stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+    }
+
+    .summary-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .metrics-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .chart-container {
+        height: clamp(220px, 35vw, 280px);
+    }
+}
+
+/* Tablet Portrait (768px - 991px) */
+@media (max-width: 991px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+
+    .summary-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+    }
+
+    .metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .chart-container {
+        height: 250px;
+    }
+
+    .upload-section {
+        padding: 25px;
+        min-height: 140px;
+    }
+
+    .stat-card {
+        min-height: 110px;
+    }
+}
+
+/* Mobile Landscape (576px - 767px) */
+@media (max-width: 767px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .stat-card {
+        padding: 15px;
+        min-height: 100px;
+    }
+
+    .stat-value {
+        font-size: 1.8rem;
+        margin-bottom: 6px;
+    }
+
+    .stat-label {
+        font-size: 0.8rem;
+        letter-spacing: 1px;
+    }
+
+    .chart-container {
+        height: 220px;
+        padding: 10px;
+    }
+
+    .upload-section {
+        padding: 20px;
+        min-height: 130px;
+    }
+
+    .upload-icon {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+    }
+
+    .upload-text {
+        font-size: 1rem;
+    }
+
+    .upload-hint {
+        font-size: 0.8rem;
+    }
+
+    .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .summary-item {
+        padding: 10px;
+        min-height: 65px;
+    }
+
+    .summary-value {
+        font-size: 1.2rem;
+    }
+
+    .summary-label {
+        font-size: 0.7rem;
+    }
+
+    .metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .metric-item {
+        padding: 15px;
+        min-height: 85px;
+    }
+
+    .metric-value {
+        font-size: 1.4rem;
+    }
+
+    .metric-label {
+        font-size: 0.75rem;
+    }
+
+    .upload-summary {
+        padding: 15px;
+    }
+
+    .upload-summary h4 {
+        font-size: 1rem;
+        margin-bottom: 10px;
+    }
+}
+
+/* Mobile Portrait (320px - 575px) */
+@media (max-width: 575px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .stat-card {
+        padding: 12px;
+        min-height: 90px;
+    }
+
+    .stat-value {
+        font-size: 1.6rem;
+        margin-bottom: 5px;
+    }
+
+    .stat-label {
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+    }
+
+    .chart-container {
+        height: 200px;
+        padding: 8px;
+    }
+
+    .upload-section {
+        padding: 15px;
+        min-height: 120px;
+        border-radius: 6px;
+    }
+
+    .upload-icon {
+        font-size: 2rem;
+        margin-bottom: 8px;
+    }
+
+    .upload-text {
+        font-size: 0.9rem;
+        margin-bottom: 6px;
+    }
+
+    .upload-hint {
+        font-size: 0.75rem;
+    }
+
+    .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+
+    .summary-item {
+        padding: 8px;
+        min-height: 60px;
+        border-radius: 4px;
+    }
+
+    .summary-value {
+        font-size: 1.1rem;
+        margin-bottom: 3px;
+    }
+
+    .summary-label {
+        font-size: 0.65rem;
+        letter-spacing: 0.3px;
+    }
+
+    .metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+
+    .metric-item {
+        padding: 12px;
+        min-height: 75px;
+        border-radius: 6px;
+    }
+
+    .metric-value {
+        font-size: 1.3rem;
+        margin-bottom: 5px;
+    }
+
+    .metric-label {
+        font-size: 0.7rem;
+        letter-spacing: 0.5px;
+    }
+
+    .upload-summary {
+        padding: 12px;
+        border-radius: 6px;
+        margin-bottom: 12px;
+    }
+
+    .upload-summary h4 {
+        font-size: 0.95rem;
+        margin-bottom: 8px;
+    }
+
+    .result {
+        padding: 12px;
+        margin-top: 12px;
+        font-size: 0.9rem;
+        border-left-width: 3px;
+    }
+
+    .results-content {
+        max-height: clamp(350px, 65vh, 500px);
+        padding: 8px;
+    }
+
+    #upload-page .card {
+        min-height: 300px;
+    }
+
+    .results-container {
+        min-height: 300px;
+    }
+}
+
+/* Extra Small Mobile (max 374px) */
+@media (max-width: 374px) {
+    .stats-grid {
+        gap: 8px;
+    }
+
+    .stat-card {
+        padding: 10px;
+        min-height: 80px;
+        border-radius: 6px;
+    }
+
+    .stat-value {
+        font-size: 1.4rem;
+    }
+
+    .stat-label {
+        font-size: 0.7rem;
+    }
+
+    .chart-container {
+        height: 180px;
+        padding: 6px;
+    }
+
+    .upload-section {
+        padding: 12px;
+        min-height: 110px;
+    }
+
+    .upload-icon {
+        font-size: 1.8rem;
+        margin-bottom: 6px;
+    }
+
+    .upload-text {
+        font-size: 0.85rem;
+    }
+
+    .upload-hint {
+        font-size: 0.7rem;
+    }
+
+    .summary-grid {
+        grid-template-columns: 1fr;
+        gap: 6px;
+    }
+
+    .summary-item {
+        padding: 6px;
+        min-height: 55px;
+    }
+
+    .summary-value {
+        font-size: 1rem;
+    }
+
+    .summary-label {
+        font-size: 0.6rem;
+    }
+
+    .metrics-grid {
+        grid-template-columns: 1fr;
+        gap: 6px;
+    }
+
+    .metric-item {
+        padding: 10px;
+        min-height: 70px;
+    }
+
+    .metric-value {
+        font-size: 1.2rem;
+    }
+
+    .metric-label {
+        font-size: 0.65rem;
+    }
+
+    .upload-summary {
+        padding: 10px;
+    }
+
+    .upload-summary h4 {
+        font-size: 0.9rem;
+    }
+
+    .result {
+        padding: 10px;
+        font-size: 0.85rem;
+    }
+}
+
+/* Landscape Orientation */
+@media (max-height: 600px) and (orientation: landscape) {
+    .upload-section {
+        min-height: 100px;
+        padding: 15px;
+    }
+
+    .upload-icon {
+        font-size: 2rem;
+        margin-bottom: 8px;
+    }
+
+    .chart-container {
+        height: 180px;
+    }
+
+    .results-content {
+        max-height: 400px;
+    }
+
+    .stat-card {
+        min-height: 80px;
+        padding: 10px;
+    }
+}
+
+/* High Resolution Screens */
+@media (min-height: 900px) {
+    .results-content {
+        max-height: 1100px;
+    }
+
+    #upload-results .results-content {
+        max-height: 1200px;
+    }
+}
+
+/* Touch Device Optimizations */
+@media (hover: none) and (pointer: coarse) {
+
+    .stat-card:hover,
+    .metric-item:hover,
+    .summary-item:hover {
+        transform: none;
+    }
+
+    .stat-card:active {
+        transform: scale(0.98);
+    }
+
+    .upload-section {
+        /* Larger touch target */
+        min-height: 140px;
+    }
+}
+
+/* Print Styles */
+@media print {
+    .upload-section {
+        border-style: solid;
+        page-break-inside: avoid;
+    }
+
+    .stat-card,
+    .metric-item {
+        box-shadow: none;
+        border: 1px solid #000;
+        page-break-inside: avoid;
+    }
+
+    .chart-container {
+        height: 300px;
+        page-break-inside: avoid;
+    }
+
+    .results-content {
+        max-height: none;
+        overflow: visible;
+    }
+}

@@ -1,0 +1,68 @@
+{
+    "timestamp": "2025-09-28T16:40:01.277334",
+    "model_type": "Enhanced RandomForestClassifier",
+    "model_parameters": {
+        "n_estimators": 250,
+        "max_depth": 25,
+        "min_samples_split": 8,
+        "min_samples_leaf": 4,
+        "criterion": "entropy",
+        "class_weights": {
+            "normal": 0.3,
+            "impersonation": 4.0,
+            "injection": 1.5,
+            "flooding": 2.0
+        }
+    },
+    "training_samples": 300000,
+    "feature_count": 154,
+    "class_distribution": {
+        "normal": 110000,
+        "impersonation": 100000,
+        "flooding": 45000,
+        "injection": 45000
+    },
+    "cross_validation_scores": {
+        "f1_macro": {
+            "mean": 0.9998060282359491,
+            "std": 4.502757601911395e-05
+        },
+        "f1_weighted": {
+            "mean": 0.9998166727181375,
+            "std": 4.346039617729244e-05
+        },
+        "balanced_accuracy": {
+            "mean": 0.9998745454545453,
+            "std": 2.972497906080326e-05
+        }
+    },
+    "training_performance": {
+        "accuracy": 0.9998833333333333,
+        "macro_f1": 0.9998752393950319,
+        "weighted_f1": 0.99988333541535
+    },
+    "per_class_performance": {
+        "flooding": {
+            "precision": 0.9994669509594882,
+            "recall": 1.0,
+            "f1_score": 0.9997334044254865
+        },
+        "impersonation": {
+            "precision": 0.9999200063994881,
+            "recall": 1.0,
+            "f1_score": 0.999960001599936
+        },
+        "injection": {
+            "precision": 0.9999333377774815,
+            "recall": 1.0,
+            "f1_score": 0.9999666677777408
+        },
+        "normal": {
+            "precision": 1.0,
+            "recall": 0.9996818181818182,
+            "f1_score": 0.9998408837769646
+        }
+    },
+    "impersonation_detection_rate": 100.0,
+    "oob_score": 0.99983
+}

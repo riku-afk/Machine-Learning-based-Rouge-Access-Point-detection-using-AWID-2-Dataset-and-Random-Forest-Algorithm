@@ -1,0 +1,12 @@
+2025-09-29 08:02:22,554 | INFO | ================================================================================
+2025-09-29 08:02:22,555 | INFO | ENHANCED AWID-2 RANDOM FOREST TRAINING SESSION STARTED
+2025-09-29 08:02:22,555 | INFO | ================================================================================
+2025-09-29 08:02:22,555 | INFO | LOADING | Loading training dataset...
+2025-09-29 08:02:31,187 | INFO | LOADING | Successfully loaded 1562958 training samples
+2025-09-29 08:02:31,187 | INFO | LOADING | Dataset shape: (1562958, 155)
+2025-09-29 08:02:31,625 | INFO | DATASET | Features: 154
+2025-09-29 08:02:31,625 | INFO | DATASET | Classes: ['flooding', 'impersonation', 'injection', 'normal']
+2025-09-29 08:02:31,626 | INFO | DATASET | Target variable: class
+2025-09-29 08:02:31,748 | INFO | DATASET | Original distribution: {'normal': 1400573, 'flooding': 48484, 'injection': 65379, 'impersonation': 48522}
+2025-09-29 08:02:31,748 | INFO | PREPROCESSING | Starting advanced preprocessing...
+2025-09-29 08:02:31,748 | INFO | PREPROCESSING | Applying KNN imputation...

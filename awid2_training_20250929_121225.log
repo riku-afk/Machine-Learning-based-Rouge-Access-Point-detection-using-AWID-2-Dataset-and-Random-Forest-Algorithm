@@ -1,0 +1,83 @@
+2025-09-29 12:12:25,756 | INFO | ================================================================================
+2025-09-29 12:12:25,756 | INFO | AWID-2 RANDOM FOREST TRAINING SESSION STARTED
+2025-09-29 12:12:25,757 | INFO | ================================================================================
+2025-09-29 12:12:25,757 | INFO | Log file: awid2_training_20250929_121225.log
+2025-09-29 12:12:25,757 | INFO | Training timestamp: 20250929_121225
+2025-09-29 12:12:38,971 | INFO |    Train dataset: (1562958, 155)
+2025-09-29 12:12:38,971 | INFO |    Test dataset: (575643, 155)
+2025-09-29 12:12:39,569 | INFO |    Shape: (2138601, 155)
+2025-09-29 12:12:39,795 | INFO |    Memory usage: 2625.67 MB
+2025-09-29 12:12:40,234 | INFO |    Missing values: 97012516
+2025-09-29 12:12:40,235 | INFO |    Target column: class
+2025-09-29 12:12:40,333 | INFO |    Class distribution: {'normal': np.int64(1931358), 'injection': np.int64(82061), 'impersonation': np.int64(68601), 'flooding': np.int64(56581)}
+2025-09-29 12:12:44,793 | INFO |    Features shape: (2138601, 154) (keeping all 154 features)
+2025-09-29 12:12:44,794 | INFO |    Target shape: (2138601,)
+2025-09-29 12:12:44,974 | INFO |    Original class distribution: {'normal': 1931358, 'flooding': 56581, 'injection': 82061, 'impersonation': 68601}
+2025-09-29 12:12:44,975 | INFO |    Feature names sample: ['frame.interface_id', 'frame.dlt', 'frame.offset_shift', 'frame.encap_type', 'frame.time_epoch']...
+2025-09-29 12:12:47,728 | INFO |    Final missing values: 97012516
+2025-09-29 12:12:47,732 | INFO | 
+ Creating balanced dataset...
+2025-09-29 12:12:48,664 | INFO |    Sampling strategy: {'flooding': 10000, 'impersonation': 10000, 'injection': 10000, 'normal': 10000}
+2025-09-29 12:12:53,561 | INFO |    Shape: (40000, 154)
+2025-09-29 12:12:53,563 | INFO |    Class distribution: {'flooding': 10000, 'impersonation': 10000, 'injection': 10000, 'normal': 10000}
+2025-09-29 12:12:53,639 | INFO |    Train set: (32000, 154)
+2025-09-29 12:12:53,639 | INFO |    Validation set: (4000, 154)
+2025-09-29 12:12:53,640 | INFO |    Balanced test set: (4000, 154)
+2025-09-29 12:12:57,882 | INFO |    Final test set: (24000, 154)
+2025-09-29 12:12:57,884 | INFO |    Final test distribution: {'impersonation': 1642, 'flooding': 1529, 'normal': 19062, 'injection': 1767}
+2025-09-29 12:12:57,887 | INFO |    Pipeline components:
+2025-09-29 12:12:57,887 | INFO |      imputer: SimpleImputer
+2025-09-29 12:12:57,887 | INFO |      scaler: StandardScaler
+2025-09-29 12:12:57,887 | INFO |      rf: RandomForestClassifier
+2025-09-29 12:13:03,451 | INFO |    CV F1-scores: ['0.9995', '0.9992', '0.9998', '0.9997', '0.9995']
+2025-09-29 12:13:03,451 | INFO |    Mean CV F1-score: 0.9996 (+/- 0.0004)
+2025-09-29 12:13:03,563 | INFO |      Accuracy:  1.0000 (100.00%)
+2025-09-29 12:13:03,564 | INFO |      Precision: 1.0000 (100.00%)
+2025-09-29 12:13:03,564 | INFO |      Recall:    1.0000 (100.00%)
+2025-09-29 12:13:03,564 | INFO |      F1-Score:  1.0000 (100.00%)
+2025-09-29 12:13:03,668 | INFO |      Accuracy:  0.9995 (99.95%)
+2025-09-29 12:13:03,668 | INFO |      Precision: 0.9995 (99.95%)
+2025-09-29 12:13:03,669 | INFO |      Recall:    0.9995 (99.95%)
+2025-09-29 12:13:03,669 | INFO |      F1-Score:  0.9995 (99.95%)
+2025-09-29 12:13:04,035 | INFO |      Accuracy:  0.9996 (99.96%)
+2025-09-29 12:13:04,036 | INFO |      Precision: 0.9996 (99.96%)
+2025-09-29 12:13:04,036 | INFO |      Recall:    0.9996 (99.96%)
+2025-09-29 12:13:04,036 | INFO |      F1-Score:  0.9996 (99.96%)
+2025-09-29 12:13:04,195 | INFO |      flooding:
+2025-09-29 12:13:04,196 | INFO |        Precision: 0.9935
+2025-09-29 12:13:04,196 | INFO |        Recall:    1.0000
+2025-09-29 12:13:04,196 | INFO |        F1-Score:  0.9967
+2025-09-29 12:13:04,197 | INFO |        Support:   1529
+2025-09-29 12:13:04,197 | INFO |      impersonation:
+2025-09-29 12:13:04,197 | INFO |        Precision: 1.0000
+2025-09-29 12:13:04,197 | INFO |        Recall:    0.9988
+2025-09-29 12:13:04,197 | INFO |        F1-Score:  0.9994
+2025-09-29 12:13:04,198 | INFO |        Support:   1642
+2025-09-29 12:13:04,198 | INFO |      injection:
+2025-09-29 12:13:04,198 | INFO |        Precision: 1.0000
+2025-09-29 12:13:04,198 | INFO |        Recall:    1.0000
+2025-09-29 12:13:04,198 | INFO |        F1-Score:  1.0000
+2025-09-29 12:13:04,199 | INFO |        Support:   1767
+2025-09-29 12:13:04,199 | INFO |      normal:
+2025-09-29 12:13:04,199 | INFO |        Precision: 1.0000
+2025-09-29 12:13:04,199 | INFO |        Recall:    0.9996
+2025-09-29 12:13:04,199 | INFO |        F1-Score:  0.9998
+2025-09-29 12:13:04,199 | INFO |        Support:   19062
+2025-09-29 12:13:04,199 | INFO |      macro avg:
+2025-09-29 12:13:04,199 | INFO |        Precision: 0.9984
+2025-09-29 12:13:04,199 | INFO |        Recall:    0.9996
+2025-09-29 12:13:04,200 | INFO |        F1-Score:  0.9990
+2025-09-29 12:13:04,200 | INFO |        Support:   24000
+2025-09-29 12:13:04,200 | INFO |      weighted avg:
+2025-09-29 12:13:04,200 | INFO |        Precision: 0.9996
+2025-09-29 12:13:04,200 | INFO |        Recall:    0.9996
+2025-09-29 12:13:04,200 | INFO |        F1-Score:  0.9996
+2025-09-29 12:13:04,200 | INFO |        Support:   24000
+2025-09-29 12:13:04,239 | INFO |    Model expects 154 features (matches your Flask app)
+2025-09-29 12:13:06,296 | INFO | 
+================================================================================
+2025-09-29 12:13:06,297 | INFO | ================================================================================
+2025-09-29 12:13:06,298 | INFO |    Final F1-Score: 0.9996 (99.96%)
+2025-09-29 12:13:06,298 | INFO |    Final Accuracy: 0.9996 (99.96%)
+2025-09-29 12:13:06,299 | INFO |    Academic Assessment: Excellent
+2025-09-29 12:13:06,299 | INFO |    Overfitting Risk: Low

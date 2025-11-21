@@ -1,0 +1,14 @@
+2025-09-24 16:41:41,177 - INFO - Loading model from: data\models\awid_rf_model.pkl
+2025-09-24 16:41:41,272 - INFO - Loading scaler from: data\models\awid_scaler.pkl
+2025-09-24 16:41:41,274 - INFO - Loading encoders from: data\models\awid_encoders.pkl
+2025-09-24 16:41:41,385 - INFO - Loading features metadata from: data\models\features.json
+2025-09-24 16:41:41,386 - INFO - Loading test dataset from: data/datatest/1
+2025-09-24 16:41:47,785 - INFO - Loaded test dataset with shape: (575643, 155)
+2025-09-24 16:41:47,786 - INFO - Processing test dataset with shape: (575643, 155)
+2025-09-24 16:41:50,915 - INFO - Test class distribution:
+class
+normal           530785
+impersonation     20079
+injection         16682
+flooding           8097
+Name: count, dtype: int64

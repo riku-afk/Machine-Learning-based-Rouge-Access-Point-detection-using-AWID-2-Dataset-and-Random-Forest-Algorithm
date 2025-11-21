@@ -1,0 +1,145 @@
+2025-09-29 12:23:09,431 | INFO | ================================================================================
+2025-09-29 12:23:09,432 | INFO | AWID-2 RANDOM FOREST CLASSIFIER TRAINING SESSION
+2025-09-29 12:23:09,432 | INFO | ================================================================================
+2025-09-29 12:23:09,432 | INFO | Session ID: 20250929_122309
+2025-09-29 12:23:09,433 | INFO | Log file: awid2_training_20250929_122309.log
+2025-09-29 12:23:09,433 | INFO | Training started: 2025-09-29 12:23:09
+2025-09-29 12:23:09,433 | INFO | 
+2025-09-29 12:23:09,434 | INFO | PHASE 1: DATA LOADING AND PREPARATION
+2025-09-29 12:23:09,434 | INFO | --------------------------------------------------
+2025-09-29 12:23:22,626 | INFO | Data loading completed successfully
+2025-09-29 12:23:22,626 | INFO | Training dataset: (1562958, 155)
+2025-09-29 12:23:22,627 | INFO | Testing dataset: (575643, 155)
+2025-09-29 12:23:23,203 | INFO | 
+2025-09-29 12:23:23,204 | INFO | Combined Dataset Analysis:
+2025-09-29 12:23:23,204 | INFO |   Dimensions: 2138601 samples x 155 features
+2025-09-29 12:23:23,421 | INFO |   Memory usage: 2625.67 MB
+2025-09-29 12:23:23,818 | INFO |   Missing values: 97012516
+2025-09-29 12:23:23,818 | INFO |   Target variable: class
+2025-09-29 12:23:23,920 | INFO |   Class distribution: {'normal': np.int64(1931358), 'injection': np.int64(82061), 'impersonation': np.int64(68601), 'flooding': np.int64(56581)}
+2025-09-29 12:23:23,921 | INFO | 
+2025-09-29 12:23:23,921 | INFO | PHASE 2: FEATURE ENGINEERING
+2025-09-29 12:23:23,921 | INFO | --------------------------------------------------
+2025-09-29 12:23:28,283 | INFO | Feature matrix: (2138601, 154)
+2025-09-29 12:23:28,284 | INFO | Target vector: (2138601,)
+2025-09-29 12:23:29,229 | INFO | Classes identified: ['flooding', 'impersonation', 'injection', 'normal']
+2025-09-29 12:23:29,405 | INFO | Original class distribution: {'normal': 1931358, 'flooding': 56581, 'injection': 82061, 'impersonation': 68601}
+2025-09-29 12:23:29,405 | INFO | 
+2025-09-29 12:23:29,406 | INFO | Data preprocessing initiated
+2025-09-29 12:23:30,899 | INFO | Missing value conversion: 0 additional NaN values created
+2025-09-29 12:23:31,954 | INFO | Final missing values: 97012516
+2025-09-29 12:23:31,954 | INFO | Feature preprocessing completed - 154 features retained
+2025-09-29 12:23:31,955 | INFO | 
+2025-09-29 12:23:31,955 | INFO | PHASE 3: DATASET BALANCING
+2025-09-29 12:23:31,955 | INFO | --------------------------------------------------
+2025-09-29 12:23:32,850 | INFO | Sampling configuration: 10000 samples per class
+2025-09-29 12:23:37,712 | INFO | Balanced dataset created: (40000, 154)
+2025-09-29 12:23:37,715 | INFO | Final class distribution: {'flooding': 10000, 'impersonation': 10000, 'injection': 10000, 'normal': 10000}
+2025-09-29 12:23:37,715 | INFO | 
+2025-09-29 12:23:37,716 | INFO | PHASE 4: DATASET PARTITIONING
+2025-09-29 12:23:37,716 | INFO | --------------------------------------------------
+2025-09-29 12:23:37,789 | INFO | Training set: (32000, 154)
+2025-09-29 12:23:37,790 | INFO | Validation set: (4000, 154)
+2025-09-29 12:23:37,790 | INFO | Balanced test set: (4000, 154)
+2025-09-29 12:23:42,106 | INFO | Final evaluation set: (24000, 154)
+2025-09-29 12:23:42,108 | INFO | Final evaluation distribution: {'impersonation': 1642, 'flooding': 1529, 'normal': 19062, 'injection': 1767}
+2025-09-29 12:23:42,108 | INFO | 
+2025-09-29 12:23:42,109 | INFO | PHASE 5: MODEL TRAINING
+2025-09-29 12:23:42,109 | INFO | --------------------------------------------------
+2025-09-29 12:23:42,109 | INFO | Pipeline configuration:
+2025-09-29 12:23:42,110 | INFO |   imputer: SimpleImputer
+2025-09-29 12:23:42,110 | INFO |   scaler: StandardScaler
+2025-09-29 12:23:42,110 | INFO |   rf: RandomForestClassifier
+2025-09-29 12:23:43,016 | INFO | Model training completed in 0.91 seconds
+2025-09-29 12:23:43,016 | INFO | 
+2025-09-29 12:23:43,016 | INFO | Cross-validation analysis initiated
+2025-09-29 12:23:47,741 | INFO | Cross-validation scores: ['0.9995', '0.9992', '0.9998', '0.9997', '0.9995']
+2025-09-29 12:23:47,742 | INFO | Mean CV score: 0.9996 (+/- 0.0004)
+2025-09-29 12:23:47,742 | INFO | 
+2025-09-29 12:23:47,742 | INFO | PHASE 6: MODEL EVALUATION
+2025-09-29 12:23:47,743 | INFO | --------------------------------------------------
+2025-09-29 12:23:47,923 | INFO | Validation Set Performance:
+2025-09-29 12:23:47,923 | INFO |   Accuracy: 1.0000
+2025-09-29 12:23:47,923 | INFO |   Precision: 1.0000
+2025-09-29 12:23:47,924 | INFO |   Recall: 1.0000
+2025-09-29 12:23:47,924 | INFO |   F1-Score: 1.0000
+2025-09-29 12:23:48,123 | INFO | Balanced Test Set Performance:
+2025-09-29 12:23:48,123 | INFO |   Accuracy: 0.9995
+2025-09-29 12:23:48,123 | INFO |   Precision: 0.9995
+2025-09-29 12:23:48,124 | INFO |   Recall: 0.9995
+2025-09-29 12:23:48,124 | INFO |   F1-Score: 0.9995
+2025-09-29 12:23:48,661 | INFO | Final Evaluation Performance:
+2025-09-29 12:23:48,661 | INFO |   Accuracy: 0.9996
+2025-09-29 12:23:48,661 | INFO |   Precision: 0.9996
+2025-09-29 12:23:48,662 | INFO |   Recall: 0.9996
+2025-09-29 12:23:48,662 | INFO |   F1-Score: 0.9996
+2025-09-29 12:23:48,662 | INFO | 
+2025-09-29 12:23:48,663 | INFO | Per-Class Performance Analysis:
+2025-09-29 12:23:48,858 | INFO |   Class flooding:
+2025-09-29 12:23:48,859 | INFO |     Precision: 0.9935
+2025-09-29 12:23:48,859 | INFO |     Recall: 1.0000
+2025-09-29 12:23:48,860 | INFO |     F1-Score: 0.9967
+2025-09-29 12:23:48,860 | INFO |     Support: 1529
+2025-09-29 12:23:48,860 | INFO |   Class impersonation:
+2025-09-29 12:23:48,860 | INFO |     Precision: 1.0000
+2025-09-29 12:23:48,861 | INFO |     Recall: 0.9988
+2025-09-29 12:23:48,861 | INFO |     F1-Score: 0.9994
+2025-09-29 12:23:48,861 | INFO |     Support: 1642
+2025-09-29 12:23:48,861 | INFO |   Class injection:
+2025-09-29 12:23:48,862 | INFO |     Precision: 1.0000
+2025-09-29 12:23:48,862 | INFO |     Recall: 1.0000
+2025-09-29 12:23:48,862 | INFO |     F1-Score: 1.0000
+2025-09-29 12:23:48,862 | INFO |     Support: 1767
+2025-09-29 12:23:48,863 | INFO |   Class normal:
+2025-09-29 12:23:48,863 | INFO |     Precision: 1.0000
+2025-09-29 12:23:48,864 | INFO |     Recall: 0.9996
+2025-09-29 12:23:48,864 | INFO |     F1-Score: 0.9998
+2025-09-29 12:23:48,864 | INFO |     Support: 19062
+2025-09-29 12:23:48,864 | INFO |   Class macro avg:
+2025-09-29 12:23:48,865 | INFO |     Precision: 0.9984
+2025-09-29 12:23:48,865 | INFO |     Recall: 0.9996
+2025-09-29 12:23:48,865 | INFO |     F1-Score: 0.9990
+2025-09-29 12:23:48,865 | INFO |     Support: 24000
+2025-09-29 12:23:48,865 | INFO |   Class weighted avg:
+2025-09-29 12:23:48,865 | INFO |     Precision: 0.9996
+2025-09-29 12:23:48,865 | INFO |     Recall: 0.9996
+2025-09-29 12:23:48,865 | INFO |     F1-Score: 0.9996
+2025-09-29 12:23:48,865 | INFO |     Support: 24000
+2025-09-29 12:23:48,866 | INFO | 
+2025-09-29 12:23:48,866 | INFO | PHASE 7: MODEL PERSISTENCE
+2025-09-29 12:23:48,866 | INFO | --------------------------------------------------
+2025-09-29 12:23:48,911 | INFO | Model saved to: data/models/random_forest_model.pkl
+2025-09-29 12:23:48,911 | INFO | Model expects 154 input features
+2025-09-29 12:23:50,001 | INFO | Training metrics saved to: data/models/training_metrics.json
+2025-09-29 12:23:50,001 | INFO | 
+2025-09-29 12:23:50,001 | INFO | Generating performance visualizations
+2025-09-29 12:23:50,528 | INFO | Confusion matrix saved: data/models/plot\confusion_matrix_validation.png
+2025-09-29 12:23:50,819 | INFO | Confusion matrix saved: data/models/plot\confusion_matrix_balanced_test.png
+2025-09-29 12:23:51,252 | INFO | Confusion matrix saved: data/models/plot\confusion_matrix_final_evaluation.png
+2025-09-29 12:23:51,252 | INFO | 
+2025-09-29 12:23:51,252 | INFO | ================================================================================
+2025-09-29 12:23:51,252 | INFO | TRAINING SESSION COMPLETED
+2025-09-29 12:23:51,253 | INFO | ================================================================================
+2025-09-29 12:23:51,253 | INFO | FINAL RESULTS SUMMARY:
+2025-09-29 12:23:51,253 | INFO |   F1-Score: 0.9996
+2025-09-29 12:23:51,253 | INFO |   Accuracy: 0.9996
+2025-09-29 12:23:51,253 | INFO |   Performance Category: High
+2025-09-29 12:23:51,254 | INFO |   Overfitting Risk: Low_Risk
+2025-09-29 12:23:51,254 | INFO |   Model Stability: Stable
+2025-09-29 12:23:51,254 | INFO | 
+2025-09-29 12:23:51,254 | INFO | ARTIFACTS GENERATED:
+2025-09-29 12:23:51,254 | INFO |   Model file: data/models/random_forest_model.pkl
+2025-09-29 12:23:51,254 | INFO |   Metrics file: data/models/training_metrics.json
+2025-09-29 12:23:51,255 | INFO |   Visualizations: data/models/plot/
+2025-09-29 12:23:51,255 | INFO | 
+2025-09-29 12:23:51,255 | INFO | TIMING INFORMATION:
+2025-09-29 12:23:51,255 | INFO |   Training time: 0.91 seconds
+2025-09-29 12:23:51,255 | INFO |   Total session time: 41.82 seconds
+2025-09-29 12:23:51,256 | INFO | 
+2025-09-29 12:23:51,256 | INFO | SYSTEM INTEGRATION:
+2025-09-29 12:23:51,256 | INFO |   Expected features: 154
+2025-09-29 12:23:51,256 | INFO |   Flask API compatibility: Maintained
+2025-09-29 12:23:51,256 | INFO |   Model format: Scikit-learn Pipeline
+2025-09-29 12:23:51,257 | INFO | ================================================================================
+2025-09-29 12:23:51,733 | INFO | Training session completed successfully
+2025-09-29 12:23:51,733 | INFO | Session log: awid2_training_20250929_122309.log

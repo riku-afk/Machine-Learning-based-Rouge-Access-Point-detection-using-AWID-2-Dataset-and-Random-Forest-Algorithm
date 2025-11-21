@@ -1,0 +1,63 @@
+2025-09-28 18:59:53,608 | INFO | ======================================================================
+2025-09-28 18:59:53,608 | INFO | AWID-2 RANDOM FOREST TRAINING SESSION STARTED
+2025-09-28 18:59:53,608 | INFO | ======================================================================
+2025-09-28 18:59:53,608 | INFO | SYSTEM_INFO | Platform: Windows 11
+2025-09-28 18:59:53,609 | INFO | SYSTEM_INFO | Python: 3.13.5
+2025-09-28 18:59:53,609 | INFO | SYSTEM_INFO | CPU Cores: 20
+2025-09-28 18:59:53,609 | INFO | SYSTEM_INFO | Memory: 23.7 GB
+2025-09-28 18:59:53,610 | INFO | SYSTEM_INFO | Timestamp: 2025-09-28T18:59:53.610158
+2025-09-28 18:59:53,610 | INFO | TRAINING_START | Loading training dataset...
+2025-09-28 19:00:11,731 | INFO | DATASET_INFO | Training Shape: (1562958, 155)
+2025-09-28 19:00:11,731 | INFO | DATASET_INFO | Training Features: 154
+2025-09-28 19:00:11,731 | INFO | DATASET_INFO | Training Samples: 1562958
+2025-09-28 19:00:11,898 | INFO | DATASET_INFO | Training Class Distribution: {'normal': 1400573, 'injection': 65379, 'impersonation': 48522, 'flooding': 48484}
+2025-09-28 19:00:12,589 | INFO | DATASET_INFO | Training Missing Values: 69719500 (28.78%)
+2025-09-28 19:00:12,590 | INFO | TRAINING_PROGRESS | Successfully loaded 1562958 training samples
+2025-09-28 19:00:13,306 | INFO | FEATURE_ANALYSIS | Total features: 154
+2025-09-28 19:00:13,306 | INFO | FEATURE_ANALYSIS | Target variable: class
+2025-09-28 19:00:13,307 | INFO | FEATURE_ANALYSIS | Classes: ['flooding', 'impersonation', 'injection', 'normal']
+2025-09-28 19:00:13,307 | INFO | PREPROCESSING | Handling missing values with median imputation...
+2025-09-28 19:00:36,553 | INFO | PREPROCESSING | Missing values before imputation: 69719500
+2025-09-28 19:00:36,554 | INFO | PREPROCESSING | Missing values after imputation: 0
+2025-09-28 19:00:36,554 | INFO | PREPROCESSING | Handling class imbalance with RandomUnderSampler...
+2025-09-28 19:00:36,679 | INFO | PREPROCESSING | Original class distribution: {'normal': 1400573, 'flooding': 48484, 'injection': 65379, 'impersonation': 48522}
+2025-09-28 19:00:40,168 | INFO | PREPROCESSING | Balanced class distribution: {'flooding': 48484, 'impersonation': 48484, 'injection': 48484, 'normal': 48484}
+2025-09-28 19:00:40,169 | INFO | PREPROCESSING | Training samples after balancing: 193936
+2025-09-28 19:00:40,345 | INFO | MODEL_TRAINING | Starting Random Forest training with GridSearchCV...
+2025-09-28 19:00:40,345 | INFO | MODEL_TRAINING | Parameter grid: {'n_estimators': [50, 100], 'max_depth': [10, 20, None], 'min_samples_leaf': [1, 2, 4], 'criterion': ['gini', 'entropy'], 'bootstrap': [True]}
+2025-09-28 19:00:40,346 | INFO | MODEL_TRAINING | GridSearchCV started at 2025-09-28T19:00:40.346211
+2025-09-28 19:08:40,079 | INFO | MODEL_TRAINING | GridSearchCV completed in 479.73 seconds
+2025-09-28 19:08:40,080 | INFO | MODEL_TRAINING | Best parameters: {'bootstrap': True, 'criterion': 'entropy', 'max_depth': 20, 'min_samples_leaf': 1, 'n_estimators': 100}
+2025-09-28 19:08:40,080 | INFO | MODEL_TRAINING | Best CV score (F1-macro): 0.9999
+2025-09-28 19:08:40,081 | INFO | MODEL_TRAINING | OOB Score: 0.9999
+2025-09-28 19:08:40,081 | INFO | MODEL_EVALUATION | Evaluating model on validation set...
+2025-09-28 19:08:40,742 | INFO | MODEL_PERFORMANCE | Validation Accuracy: 0.9999
+2025-09-28 19:08:40,743 | INFO | MODEL_PERFORMANCE | Validation Precision: 0.9999
+2025-09-28 19:08:40,743 | INFO | MODEL_PERFORMANCE | Validation Recall: 0.9999
+2025-09-28 19:08:40,743 | INFO | MODEL_PERFORMANCE | Validation F1-Score: 0.9999
+2025-09-28 19:08:40,744 | INFO | FEATURE_ANALYSIS | Analyzing feature importance...
+2025-09-28 19:08:40,756 | INFO | FEATURE_ANALYSIS | Top 10 Most Important Features:
+2025-09-28 19:08:40,756 | INFO | FEATURE_ANALYSIS |  1. wlan.wep.iv: 0.0724
+2025-09-28 19:08:40,757 | INFO | FEATURE_ANALYSIS |  2. wlan.qos.bit4: 0.0670
+2025-09-28 19:08:40,757 | INFO | FEATURE_ANALYSIS |  3. wlan.fc.order: 0.0644
+2025-09-28 19:08:40,757 | INFO | FEATURE_ANALYSIS |  4. wlan.fc.protected: 0.0570
+2025-09-28 19:08:40,757 | INFO | FEATURE_ANALYSIS |  5. radiotap.antenna: 0.0554
+2025-09-28 19:08:40,758 | INFO | FEATURE_ANALYSIS |  6. wlan.fc.type: 0.0536
+2025-09-28 19:08:40,758 | INFO | FEATURE_ANALYSIS |  7. wlan.fc.type_subtype: 0.0507
+2025-09-28 19:08:40,759 | INFO | FEATURE_ANALYSIS |  8. wlan_mgt.tcprep.trsmt_pow: 0.0476
+2025-09-28 19:08:40,759 | INFO | FEATURE_ANALYSIS |  9. wlan.bssid: 0.0444
+2025-09-28 19:08:40,759 | INFO | FEATURE_ANALYSIS | 10. wlan.fc.version: 0.0405
+2025-09-28 19:08:40,762 | INFO | FEATURE_ANALYSIS | Feature importance saved to data/models/feature_importance.csv
+2025-09-28 19:08:40,762 | INFO | VISUALIZATION | Generating comprehensive training dashboard...
+2025-09-28 19:10:15,097 | INFO | VISUALIZATION | Training dashboard saved to data/visualizations\awid2_training_dashboard.png
+2025-09-28 19:10:15,097 | INFO | MODEL_SAVING | Saving trained model and preprocessing components...
+2025-09-28 19:10:32,557 | INFO | MODEL_SAVING | Model saved to data/models/random_forest_model.pkl
+2025-09-28 19:10:32,557 | INFO | MODEL_SAVING | Imputer saved to data/models/imputer.pkl
+2025-09-28 19:10:32,559 | INFO | TRAINING_METRICS | Metrics saved to data/models/training_metrics.json
+2025-09-28 19:10:32,559 | INFO | ======================================================================
+2025-09-28 19:10:32,560 | INFO | TRAINING_COMPLETE | Model training finished successfully!
+2025-09-28 19:10:32,560 | INFO | TRAINING_COMPLETE | Total training time: 638.95 seconds
+2025-09-28 19:10:32,560 | INFO | TRAINING_COMPLETE | Validation F1-Score: 0.9999
+2025-09-28 19:10:32,560 | INFO | TRAINING_COMPLETE | Training dashboard: data/visualizations\awid2_training_dashboard.png
+2025-09-28 19:10:32,561 | INFO | TRAINING_COMPLETE | Log file: awid2_training_20250928_185953.log
+2025-09-28 19:10:32,561 | INFO | ======================================================================
